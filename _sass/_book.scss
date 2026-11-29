@@ -577,7 +577,7 @@ body.is-book-home > section.content {
 
   &:not([data-mode="home"]) {
     justify-content: center;
-    align-items: safe center;
+    align-items: center;
     padding: 36px 20px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
@@ -599,7 +599,7 @@ body.is-book-home > section.content {
 }
 
 .book-artifact-dossier {
-  margin-top: max(26px, auto);
+  margin-top: 26px;
 }
 
 .book-artifact-diary {
@@ -923,7 +923,7 @@ body.is-book-home > section.content {
 /* Tablet & Narrow Screens: Stack Overlay Diary Pages Vertically */
 @media (max-width: 860px) {
   .book-artifact-diary {
-    width: min(560px, calc(100vw - 24px)) !important;
+    width: #{"min(560px, calc(100vw - 24px))"} !important;
     height: auto !important;
     min-height: 0 !important;
 
@@ -1071,7 +1071,7 @@ body.is-book-home > section.content {
 
     &:not([data-mode="home"]) {
       align-items: flex-start;
-      padding: max(36px, calc(env(safe-area-inset-top) + 28px)) 12px max(24px, env(safe-area-inset-bottom));
+      padding: #{"max(36px, calc(env(safe-area-inset-top) + 28px))"} 12px #{"max(24px, env(safe-area-inset-bottom))"};
     }
   }
 
