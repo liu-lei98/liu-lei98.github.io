@@ -1,0 +1,2104 @@
+// =============================================================================
+// Field Diary / Notebook Secondary Pages
+// Visually unified with the 3D Pop-Up Book homepage (The Folded Atlas palette)
+// =============================================================================
+
+$diary-edge: clamp(18px, 3vw, 40px);
+$diary-ink: #1b2837;
+$diary-ink-soft: #3d4d5e;
+$diary-kicker: #9a6341;
+$diary-cream: #f2e5c6;
+$diary-cream-bright: #f7ecd2;
+$diary-border: #a46d48;
+$diary-gold: #e9cd94;
+
+$diary-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.37 0 0 0 0 0.24 0 0 0 0.055 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+
+body.is-diary-page {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(ellipse 68% 58% at 50% 45%, #111d2b 0%, #0b141f 48%, #070e17 100%) !important;
+  color: $diary-ink;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+
+  // Hide legacy pixel RPG chrome completely on diary pages
+  header.bar-header,
+  .overlay,
+  aside.sidebar,
+  .search-wrapper,
+  .secondary-world-bg,
+  .pixel-hud-runner,
+  #pixel-toast-layer,
+  footer,
+  .time-bar,
+  .recommendation,
+  .share,
+  .author,
+  .comments {
+    display: none !important;
+  }
+
+  > section.content {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  // Warm desk-lamp pool + vignette (replaces the legacy pixel sun/clouds layer)
+  &::before {
+    content: "" !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    opacity: 1 !important;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 52% 44% at 50% 47%, rgba(255, 196, 120, 0.13) 0%, rgba(255, 186, 104, 0.05) 46%, rgba(0, 0, 0, 0) 72%),
+      radial-gradient(ellipse 30% 26% at 22% 8%, rgba(255, 214, 150, 0.08) 0%, rgba(0, 0, 0, 0) 70%),
+      radial-gradient(ellipse 120% 100% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(2, 5, 10, 0.62) 100%) !important;
+  }
+
+  &::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image: $diary-grain;
+    mix-blend-mode: overlay;
+  }
+}
+
+.diary-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(ellipse 66% 54% at 50% 46%, rgba(36, 58, 82, 0.34) 0%, rgba(11, 20, 31, 0) 70%);
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+}
+
+// ---------- Top HUD (matches homepage HUD) ----------
+.diary-hud-top {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px $diary-edge 8px;
+  flex-shrink: 0;
+}
+
+.diary-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #f4ebd8;
+  text-decoration: none;
+  transform: rotate(-2.5deg);
+  transform-origin: left center;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+
+  &:hover {
+    transform: rotate(-1.5deg) translateY(-1px);
+  }
+}
+
+.diary-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid rgba(233, 205, 148, 0.42);
+  background: rgba(233, 205, 148, 0.12);
+  color: $diary-gold;
+}
+
+.diary-brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+
+  strong {
+    font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #fff6e4;
+    letter-spacing: -0.01em;
+  }
+
+  small {
+    margin-top: 2px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    color: rgba(233, 205, 148, 0.78);
+    text-transform: uppercase;
+  }
+}
+
+.diary-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.diary-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 33px;
+  padding: 0 13px;
+  border-radius: 24px;
+  border: 1px solid rgba(233, 205, 148, 0.3);
+  background: rgba(12, 22, 34, 0.56);
+  backdrop-filter: blur(8px);
+  color: #f5ebd6;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+
+  &:hover {
+    background: rgba(233, 205, 148, 0.18);
+    border-color: rgba(233, 205, 148, 0.62);
+    transform: translateY(-1px);
+  }
+
+  &[aria-pressed="true"],
+  &[aria-expanded="true"] {
+    background: #efcb89;
+    border-color: #d7ad63;
+    color: #1f1710;
+  }
+}
+
+.diary-tool-icon {
+  width: 33px;
+  padding: 0;
+}
+
+.diary-tool-lang {
+  min-width: 40px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+// ---------- Tactile Index Popover ----------
+.diary-toc-popover {
+  position: fixed;
+  top: 62px;
+  right: $diary-edge;
+  z-index: 45;
+  width: min(290px, 88vw);
+  padding: 15px 16px 14px;
+  border-radius: 9px;
+  border: 3px solid $diary-border;
+  background: $diary-grain, $diary-cream;
+  box-shadow: 0 18px 48px rgba(4, 10, 18, 0.65);
+  color: $diary-ink;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.diary-toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 9px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(164, 109, 72, 0.28);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: $diary-kicker;
+}
+
+.diary-toc-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(164, 109, 72, 0.35);
+  background: #fbf3de;
+  color: $diary-ink;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.diary-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  li.diary-toc-sep {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(164, 109, 72, 0.3);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 9px;
+    border-radius: 5px;
+    color: $diary-ink;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.12s ease;
+
+    b {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 10.5px;
+      color: $diary-kicker;
+      min-width: 18px;
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &:hover {
+      background: rgba(164, 109, 72, 0.12);
+    }
+
+    &.is-active {
+      background: #35506b;
+      color: #fff2cf;
+
+      b {
+        color: #f3d293;
+      }
+    }
+  }
+}
+
+// ---------- Centered Open Leather Diary ----------
+.diary-desk {
+  position: relative;
+  z-index: 10;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px $diary-edge 10px;
+}
+
+.diary-book-wrap {
+  position: relative;
+  width: min(1080px, 91vw);
+  height: min(680px, calc(100dvh - 150px));
+  min-height: 440px;
+  display: flex;
+  align-items: stretch;
+  animation: diaryBookIn 0.7s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+
+  // Soft contact shadow on the desk
+  &::after {
+    content: "";
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: -26px;
+    height: 46px;
+    z-index: 0;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 70%);
+    filter: blur(6px);
+    pointer-events: none;
+  }
+}
+
+@keyframes diaryBookIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+// Protruding Right-Edge Kraft Index Tabs
+.diary-side-tabs {
+  position: absolute;
+  top: 44px;
+  right: -36px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.diary-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  padding: 14px 2px 12px 10px;
+  white-space: nowrap;
+  border-radius: 0 8px 8px 0;
+  border: 1px solid rgba(40, 22, 10, 0.5);
+  border-left: none;
+  text-decoration: none;
+  font-family: "Noto Serif SC", "DM Sans", serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  writing-mode: vertical-rl;
+  color: #fff8ea;
+  text-shadow: 0 1px 0 rgba(30, 14, 4, 0.45);
+  box-shadow: 3px 4px 10px rgba(4, 9, 18, 0.42), inset 0 1px 0 rgba(255, 240, 210, 0.28);
+  transform: translateX(-8px);
+  filter: saturate(0.85) brightness(0.92);
+  transition: transform 0.2s ease, filter 0.2s ease;
+
+  // Paper grain on the card stock tabs
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: $diary-grain;
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  &:hover {
+    transform: translateX(-2px);
+    filter: none;
+  }
+
+  &.is-active {
+    transform: translateX(2px);
+    filter: none;
+    box-shadow: 5px 5px 14px rgba(4, 9, 18, 0.5), inset 0 1px 0 rgba(255, 240, 210, 0.36);
+  }
+
+  &.tab-amber { background: linear-gradient(135deg, #c7934c, #a47032); }
+  &.tab-sage  { background: linear-gradient(135deg, #678772, #4a6855); }
+  &.tab-clay  { background: linear-gradient(135deg, #b8664e, #914934); }
+  &.tab-slate { background: linear-gradient(135deg, #546e87, #395066); }
+}
+
+// Hardcover Leather Binding
+.diary-cover {
+  position: relative;
+  z-index: 6;
+  flex: 1 1 auto;
+  display: flex;
+  padding: 13px 15px 15px;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 224, 174, 0.12), transparent 44%),
+    linear-gradient(145deg, #684632 0%, #4e3222 48%, #3c2519 100%);
+  border: 2px solid #7d563d;
+  box-shadow:
+    0 28px 76px rgba(3, 8, 16, 0.78),
+    0 8px 22px rgba(3, 8, 16, 0.5),
+    inset 0 1px 0 rgba(255, 227, 181, 0.24),
+    inset 0 -2px 5px rgba(20, 10, 5, 0.55);
+
+  // Inner leather stitching line
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 10px;
+    border: 1px dashed rgba(233, 205, 148, 0.26);
+    pointer-events: none;
+  }
+}
+
+// Crimson Cloth Ribbon Bookmark
+.diary-ribbon {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 18px;
+  height: 52px;
+  transform: translateX(-50%);
+  z-index: 16;
+  background: linear-gradient(180deg, #9d3f2f 0%, #c05642 65%, #9f3e2e 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  box-shadow: 0 4px 10px rgba(24, 10, 6, 0.45);
+  pointer-events: none;
+}
+
+// Layered Paper Stack Edges
+.diary-paper-block {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  border-radius: 7px;
+  padding: 0 7px 6px;
+  background:
+    repeating-linear-gradient(90deg, #d7c39a 0 2px, #efe0be 2px 4px);
+  box-shadow:
+    inset 0 -3px 0 #c6b086,
+    0 4px 14px rgba(18, 10, 5, 0.42);
+}
+
+// Center Book Spine Shadow
+.diary-spine {
+  position: absolute;
+  top: 0;
+  bottom: 6px;
+  left: 50%;
+  width: 44px;
+  transform: translateX(-50%);
+  z-index: 14;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(66, 42, 22, 0) 0%,
+    rgba(66, 42, 22, 0.08) 32%,
+    rgba(42, 25, 12, 0.26) 49%,
+    rgba(255, 246, 224, 0.24) 51%,
+    rgba(66, 42, 22, 0.11) 66%,
+    rgba(66, 42, 22, 0) 100%
+  );
+}
+
+// Open Facing Spread
+.diary-spread {
+  position: relative;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  perspective: 2200px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: $diary-cream;
+  box-shadow: 0 1px 0 rgba(255, 250, 236, 0.7);
+}
+
+.diary-page {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 36px 40px;
+  background:
+    $diary-grain,
+    linear-gradient(180deg, #f7edd4 0%, #f2e4c4 100%);
+  color: $diary-ink;
+
+  // Bullet-journal dot grid, faded toward the page edges
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 18px 22px 30px;
+    background-image: radial-gradient(circle, rgba(140, 108, 66, 0.26) 0.85px, transparent 1.25px);
+    background-size: 18px 18px;
+    background-position: 0 0;
+    -webkit-mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 52%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 52%, transparent 100%);
+    pointer-events: none;
+  }
+
+  // Page curvature light falloff toward the spine
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+}
+
+.diary-page-left {
+  padding-right: 42px;
+
+  &::after {
+    background:
+      linear-gradient(90deg, rgba(255, 252, 240, 0.0) 0%, rgba(255, 252, 240, 0) 70%, rgba(110, 76, 40, 0.07) 90%, rgba(80, 52, 24, 0.2) 100%),
+      linear-gradient(90deg, rgba(120, 86, 48, 0.08) 0%, rgba(120, 86, 48, 0) 6%);
+  }
+}
+
+.diary-page-right {
+  padding-left: 42px;
+
+  &::after {
+    background:
+      linear-gradient(270deg, rgba(255, 252, 240, 0) 0%, rgba(255, 252, 240, 0) 70%, rgba(110, 76, 40, 0.07) 90%, rgba(80, 52, 24, 0.2) 100%),
+      linear-gradient(270deg, rgba(120, 86, 48, 0.08) 0%, rgba(120, 86, 48, 0) 6%);
+  }
+}
+
+.diary-page-inner {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(164, 109, 72, 0.3) transparent;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(164, 109, 72, 0.28);
+    border-radius: 4px;
+  }
+}
+
+// Page-bottom Folio Numbers
+.diary-folio-foot {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  bottom: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: rgba(120, 84, 52, 0.72);
+  pointer-events: none;
+}
+
+// Curled Interactive Page Corners
+.diary-corner {
+  position: absolute;
+  bottom: 0;
+  z-index: 12;
+  width: 48px;
+  height: 48px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  color: $diary-kicker;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+
+  span {
+    display: none;
+  }
+
+  // The lifted paper curl (shows the slightly darker back of the leaf)
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 22px;
+    height: 22px;
+    transition: width 0.22s cubic-bezier(0.3, 0.8, 0.3, 1), height 0.22s cubic-bezier(0.3, 0.8, 0.3, 1), box-shadow 0.22s ease;
+  }
+
+  &:disabled {
+    cursor: default;
+    &::before { display: none; }
+  }
+}
+
+.diary-corner-prev {
+  left: 0;
+  &::before {
+    left: 0;
+    background: linear-gradient(45deg, rgba(0, 0, 0, 0) 50%, #e3cfa3 50%, #f1e2c0 72%, #e6d3aa 100%);
+    box-shadow: 2px -2px 5px rgba(70, 44, 18, 0.18);
+    border-top-right-radius: 4px;
+  }
+  &:hover:not(:disabled)::before {
+    width: 40px;
+    height: 40px;
+    box-shadow: 4px -4px 10px rgba(70, 44, 18, 0.24);
+  }
+}
+
+.diary-corner-next {
+  right: 0;
+  &::before {
+    right: 0;
+    background: linear-gradient(315deg, rgba(0, 0, 0, 0) 50%, #e3cfa3 50%, #f1e2c0 72%, #e6d3aa 100%);
+    box-shadow: -2px -2px 5px rgba(70, 44, 18, 0.18);
+    border-top-left-radius: 4px;
+  }
+  &:hover:not(:disabled)::before {
+    width: 40px;
+    height: 40px;
+    box-shadow: -4px -4px 10px rgba(70, 44, 18, 0.24);
+  }
+}
+
+// 3D Page-Flipping Leaf Overlay
+.diary-turn-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 20;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  display: none;
+
+  &.is-turning-next {
+    display: block;
+    right: 0;
+    transform-origin: left center;
+    animation: diaryFlipNext 0.78s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+  }
+
+  &.is-turning-prev {
+    display: block;
+    left: 0;
+    transform-origin: right center;
+    animation: diaryFlipPrev 0.78s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+  }
+}
+
+.diary-turn-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: $diary-grain, linear-gradient(180deg, #f7edd4 0%, #f2e4c4 100%);
+
+  > .diary-page {
+    width: 100%;
+    height: 100%;
+  }
+
+  // Bending light: the leaf darkens as it stands upright
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+  }
+}
+
+.diary-turn-back {
+  transform: rotateY(180deg);
+}
+
+.is-turning-next {
+  .diary-turn-front::after {
+    background: linear-gradient(90deg, rgba(60, 38, 16, 0.32), rgba(60, 38, 16, 0.04) 60%, rgba(255, 248, 230, 0.12));
+    animation: diaryShadeFront 0.78s ease-in forwards;
+  }
+  .diary-turn-back::after {
+    background: linear-gradient(270deg, rgba(60, 38, 16, 0.32), rgba(60, 38, 16, 0.04) 60%, rgba(255, 248, 230, 0.12));
+    animation: diaryShadeBack 0.78s ease-out forwards;
+  }
+}
+
+.is-turning-prev {
+  .diary-turn-front::after {
+    background: linear-gradient(270deg, rgba(60, 38, 16, 0.32), rgba(60, 38, 16, 0.04) 60%, rgba(255, 248, 230, 0.12));
+    animation: diaryShadeFront 0.78s ease-in forwards;
+  }
+  .diary-turn-back::after {
+    background: linear-gradient(90deg, rgba(60, 38, 16, 0.32), rgba(60, 38, 16, 0.04) 60%, rgba(255, 248, 230, 0.12));
+    animation: diaryShadeBack 0.78s ease-out forwards;
+  }
+}
+
+@keyframes diaryShadeFront {
+  0%   { opacity: 0; }
+  50%  { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes diaryShadeBack {
+  0%   { opacity: 1; }
+  50%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes diaryFlipNext {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(-180deg); }
+}
+
+@keyframes diaryFlipPrev {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(180deg); }
+}
+
+// Old page held in place under the leaf until it lands
+.diary-page-hold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 15;
+  pointer-events: none;
+
+  > .diary-page {
+    width: 100%;
+    height: 100%;
+  }
+
+  &.is-left { left: 0; }
+  &.is-right { right: 0; }
+}
+
+// Shadow the turning leaf casts across the page it is landing on
+.diary-cast-shadow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 18;
+  pointer-events: none;
+  opacity: 0;
+
+  &.is-left {
+    left: 0;
+    background: linear-gradient(270deg, rgba(40, 24, 8, 0.34), rgba(40, 24, 8, 0) 75%);
+  }
+  &.is-right {
+    right: 0;
+    background: linear-gradient(90deg, rgba(40, 24, 8, 0.34), rgba(40, 24, 8, 0) 75%);
+  }
+  &.is-on {
+    animation: diaryCast 0.78s ease-in-out forwards;
+  }
+  &.is-early {
+    animation: diaryCastEarly 0.78s ease-in-out forwards;
+  }
+}
+
+@keyframes diaryCastEarly {
+  0%   { opacity: 0.2; }
+  25%  { opacity: 0.9; }
+  50%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@keyframes diaryCast {
+  0%   { opacity: 0; }
+  55%  { opacity: 0; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+// ---------- Bottom Pager (Unified with Homepage) ----------
+.diary-hud-bottom {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  justify-content: center;
+  padding: 4px $diary-edge 16px;
+  flex-shrink: 0;
+}
+
+.diary-pager-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: min(360px, 88vw);
+}
+
+.diary-pager-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 12px;
+  border-radius: 26px;
+  border: 1px solid rgba(233, 205, 148, 0.28);
+  background: rgba(12, 22, 34, 0.64);
+  backdrop-filter: blur(8px);
+}
+
+.diary-nav-btn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(233, 205, 148, 0.32);
+  background: rgba(233, 205, 148, 0.1);
+  color: #f4ebd8;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(233, 205, 148, 0.24);
+  }
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+}
+
+.diary-pager-num {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: $diary-gold;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.diary-slider-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  height: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.diary-ticks {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+
+  i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(233, 205, 148, 0.42);
+  }
+}
+
+#diary-slider {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin: 0;
+  appearance: none;
+  background: rgba(233, 205, 148, 0.22);
+  height: 2px;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #efcb89;
+    border: 2px solid #2b2015;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+}
+
+.diary-pager-desc {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: rgba(233, 205, 148, 0.65);
+  text-transform: uppercase;
+}
+
+// =============================================================================
+// Editorial Diary Typography & Content Components (Inside Pages)
+// =============================================================================
+
+.diary-kicker {
+  margin: 0 0 6px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: $diary-kicker;
+  text-transform: uppercase;
+}
+
+.diary-h1 {
+  margin: 0 0 10px;
+  font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 900;
+  line-height: 1.12;
+  color: $diary-ink;
+  letter-spacing: -0.02em;
+}
+
+.diary-h2 {
+  margin: 0 0 10px;
+  font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: $diary-ink;
+}
+
+.diary-lead {
+  margin: 0 0 14px;
+  font-family: "Noto Serif SC", Georgia, serif;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: $diary-ink-soft;
+}
+
+.diary-rule {
+  height: 1px;
+  margin: 14px 0;
+  background: linear-gradient(90deg, rgba(164, 109, 72, 0.45), rgba(164, 109, 72, 0.12));
+  border: none;
+}
+
+.diary-sheet-content {
+  min-height: calc(100% - 8px);
+  display: flex;
+  flex-direction: column;
+}
+
+.diary-sheet-foot {
+  margin-top: auto;
+  padding-top: 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.diary-signoff {
+  font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+  font-style: italic;
+  font-size: 13px;
+  color: rgba(80, 60, 40, 0.72);
+}
+
+// Rubber ink stamp
+.diary-stamp {
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+  margin: 6px 8px 4px 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border: 2px solid rgba(179, 92, 62, 0.7);
+  box-shadow: inset 0 0 0 4px rgba(247, 237, 212, 1), inset 0 0 0 5px rgba(179, 92, 62, 0.55);
+  color: rgba(165, 78, 50, 0.78);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  transform: rotate(-11deg);
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgba(0, 0, 0, 0.55) 100%);
+  mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgba(0, 0, 0, 0.55) 100%);
+
+  b {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+  }
+}
+
+// Visible spectrum strip with wavelength ticks
+.diary-spectrum {
+  flex: 1 1 auto;
+
+  .diary-spectrum-bar {
+    height: 12px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #6b3fa0 0%, #3d4fc4 14%, #2f8fd6 28%, #3bb08f 42%, #9cc93e 54%, #f2d23a 64%, #f39a2b 78%, #d9432f 92%, #8e1f22 100%);
+    opacity: 0.82;
+    box-shadow: inset 0 0 0 1px rgba(60, 40, 20, 0.18);
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, rgba(0, 0, 0, 0.82) 6px 7px);
+    mask-image: repeating-linear-gradient(90deg, #000 0 6px, rgba(0, 0, 0, 0.82) 6px 7px);
+  }
+
+  .diary-spectrum-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+    color: rgba(120, 84, 52, 0.8);
+  }
+
+  .diary-spectrum-cap {
+    margin-top: 6px;
+    font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+    font-style: italic;
+    font-size: 12px;
+    color: rgba(80, 60, 40, 0.72);
+  }
+}
+
+// Monogram Seal & Profile Header
+.diary-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.diary-monogram {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid $diary-border;
+  background: #fbf3de;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 3px rgba(164, 109, 72, 0.14);
+}
+
+.diary-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 6px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+
+  dt {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: $diary-kicker;
+    text-transform: uppercase;
+    padding-top: 2px;
+  }
+
+  dd {
+    margin: 0;
+    color: $diary-ink;
+    font-family: "Noto Serif SC", Georgia, serif;
+  }
+}
+
+// Research Pillars & Stack Chips
+.diary-pillar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.diary-pillar {
+  position: relative;
+  padding: 2px 0 12px 16px;
+  border-left: 2px solid rgba(164, 109, 72, 0.55);
+
+  & + & {
+    padding-top: 10px;
+    border-top: 1px dashed rgba(164, 109, 72, 0.22);
+  }
+
+  strong {
+    display: block;
+    font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: $diary-ink;
+    margin-bottom: 4px;
+  }
+
+  p {
+    margin: 0;
+    font-family: "Noto Serif SC", Georgia, serif;
+    font-size: 13px;
+    line-height: 1.65;
+    color: $diary-ink-soft;
+  }
+}
+
+.diary-pillar-list {
+  gap: 0;
+}
+
+.diary-signal {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 3px;
+  border: 1px dashed rgba(164, 109, 72, 0.42);
+  background: rgba(255, 248, 228, 0.55);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: #3a2d1e;
+  line-height: 1.6;
+}
+
+// Publications List inside Diary
+.diary-paper-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.diary-paper-item {
+  position: relative;
+  padding: 11px 13px 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(164, 109, 72, 0.22);
+  background: linear-gradient(180deg, rgba(255, 252, 242, 0.9), rgba(253, 246, 228, 0.82));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 3px 10px rgba(70, 44, 18, 0.08);
+
+  // Index-card red rule
+  &::before {
+    content: "";
+    position: absolute;
+    left: 13px;
+    right: 13px;
+    top: 29px;
+    height: 1px;
+    background: rgba(181, 92, 62, 0.28);
+  }
+}
+
+.diary-paper-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: $diary-kicker;
+  text-transform: uppercase;
+}
+
+.diary-paper-title {
+  margin: 0 0 4px;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: $diary-ink;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+.diary-paper-authors {
+  margin: 0 0 9px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 11.5px;
+  font-style: italic;
+  line-height: 1.45;
+  color: #6a5a46;
+}
+
+.diary-paper-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Tactile Cardstock Buttons (Identical to Homepage Pocket Card)
+.diary-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.diary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 4px;
+  border: 1px solid #a78b58;
+  background: #fff5d8;
+  box-shadow: 0 2px 0 #ac9062;
+  color: $diary-ink;
+  font-family: "DM Sans", "PingFang SC", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.12s ease;
+
+  &:hover {
+    background: #fff9e7;
+    transform: translateY(-1px);
+  }
+  &:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #ac9062;
+  }
+
+  &.is-primary {
+    background: #edc781;
+    border-color: #9e773c;
+    color: #1f1710;
+
+    &:hover {
+      background: #f2d294;
+    }
+  }
+
+  &.is-sm {
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+}
+
+// Notes Index List inside Diary
+.diary-post-links {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.diary-post-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(164, 109, 72, 0.24);
+  background: rgba(255, 250, 236, 0.62);
+  text-decoration: none;
+  color: $diary-ink;
+  transition: background 0.14s ease, transform 0.14s ease;
+
+  &:hover {
+    background: #fff8e5;
+    transform: translateX(2px);
+  }
+
+  img {
+    width: 54px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid rgba(164, 109, 72, 0.35);
+    flex-shrink: 0;
+  }
+
+  strong {
+    display: block;
+    font-family: "Noto Serif SC", Georgia, serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: $diary-ink;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px;
+    color: $diary-kicker;
+  }
+}
+
+// =============================================================================
+// Post / Scrapbook Diary Styling (Overrides legacy post inline styles cleanly)
+// =============================================================================
+
+.diary-entry-cover {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.diary-date-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(164, 109, 72, 0.45);
+  border-radius: 4px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: $diary-kicker;
+  background: rgba(255, 248, 230, 0.6);
+  transform: rotate(-1.2deg);
+}
+
+.diary-cover-photo {
+  position: relative;
+  margin: 12px 0 0;
+  padding: 10px 10px 18px;
+  background: #fffaf0;
+  border: 1px solid rgba(154, 121, 78, 0.36);
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(48, 30, 14, 0.14);
+  transform: rotate(-0.8deg);
+
+  // Washi tape strip on top
+  &::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    width: 68px;
+    height: 16px;
+    transform: translateX(-50%) rotate(1.5deg);
+    background: rgba(233, 205, 148, 0.72);
+    border: 1px solid rgba(164, 109, 72, 0.22);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+}
+
+// Restyle post photos & chat bubbles into cohesive diary scrapbook items
+.diary-page-inner {
+  .blog-photo-block {
+    position: relative;
+    max-width: 100% !important;
+    margin: 12px 4px 18px !important;
+    padding: 9px 9px 12px !important;
+    background: #fffcf4 !important;
+    border: 1px solid rgba(154, 121, 78, 0.28) !important;
+    border-radius: 2px !important;
+    box-shadow: 0 1px 1px rgba(48, 30, 14, 0.08), 0 8px 18px rgba(48, 30, 14, 0.14) !important;
+    text-align: center;
+    transform: rotate(-0.7deg);
+
+    &:nth-child(even) {
+      transform: rotate(0.8deg);
+    }
+
+    // Washi tape
+    &::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      width: 64px;
+      height: 17px;
+      z-index: 2;
+      transform: translateX(-50%) rotate(-2deg);
+      background:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.18) 0 4px, rgba(255, 255, 255, 0) 4px 8px),
+        rgba(214, 178, 112, 0.62);
+      box-shadow: 0 1px 2px rgba(60, 38, 16, 0.12);
+    }
+
+    &:nth-child(even)::before {
+      background:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.18) 0 4px, rgba(255, 255, 255, 0) 4px 8px),
+        rgba(120, 150, 140, 0.5);
+      transform: translateX(-50%) rotate(2.5deg);
+    }
+
+    img {
+      display: block;
+      width: 100% !important;
+      height: 200px !important;
+      object-fit: cover;
+      border-radius: 1px !important;
+      background: #f5ebd6;
+      cursor: zoom-in;
+      transition: filter 0.2s ease !important;
+
+      &:hover {
+        transform: none !important;
+        opacity: 1 !important;
+        filter: brightness(1.05);
+      }
+    }
+
+    .photo-caption {
+      margin: 9px 4px 0 !important;
+      font-family: "Noto Serif SC", Georgia, serif;
+      font-size: 13px !important;
+      line-height: 1.6 !important;
+      color: $diary-ink-soft !important;
+    }
+  }
+
+  .chat-container {
+    margin: 0 0 11px !important;
+  }
+
+  .bubble {
+    padding: 9px 13px !important;
+    border-radius: 6px !important;
+    background: rgba(255, 250, 236, 0.78) !important;
+    color: $diary-ink !important;
+    border: 1px solid rgba(164, 109, 72, 0.28) !important;
+    box-shadow: 0 2px 6px rgba(48, 30, 14, 0.06) !important;
+    font-family: "Noto Serif SC", Georgia, serif;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  .left-bubble {
+    border-left: 3px solid #35506b !important;
+  }
+
+  .right-bubble {
+    border-left: 3px solid #b57b3a !important;
+  }
+
+  .photo-bubble {
+    padding: 7px 7px 9px !important;
+    background: #fffcf4 !important;
+    border-left-width: 1px !important;
+    box-shadow: 0 6px 14px rgba(48, 30, 14, 0.12) !important;
+    transform: rotate(0.6deg);
+
+    // Fixed height keeps pagination measurable before images load
+    img {
+      display: block;
+      margin: 0 auto;
+      height: 200px;
+      width: 100%;
+      object-fit: cover;
+      border-radius: 1px !important;
+      cursor: zoom-in;
+      box-shadow: none !important;
+
+      &:hover {
+        transform: none !important;
+        opacity: 1 !important;
+      }
+    }
+  }
+
+  .music-trigger {
+    animation: none !important;
+    cursor: pointer;
+    font-family: "IBM Plex Mono", ui-monospace, monospace !important;
+    font-size: 11px !important;
+    letter-spacing: 0.06em;
+    color: $diary-kicker !important;
+    border-style: dashed !important;
+  }
+}
+
+// Low specificity so component paragraph styles (pillars, captions) win
+:where(.diary-page-inner) p {
+  font-family: "Noto Serif SC", Georgia, serif;
+  font-size: 14px;
+  line-height: 1.72;
+  color: $diary-ink-soft;
+  margin: 0 0 12px;
+}
+
+// ---------- Photo Lightbox ----------
+.diary-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5vh 5vw;
+  background: rgba(5, 10, 18, 0.86);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  cursor: zoom-out;
+
+  &.is-open {
+    opacity: 1;
+    pointer-events: auto;
+
+    figure { transform: none; }
+  }
+
+  figure {
+    margin: 0;
+    padding: 12px 12px 14px;
+    max-width: min(92vw, 1100px);
+    background: #fffcf4;
+    border-radius: 2px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    transform: translateY(12px) scale(0.98) rotate(-0.6deg);
+    transition: transform 0.3s cubic-bezier(0.22, 0.9, 0.3, 1);
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+    max-height: 76vh;
+    object-fit: contain;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    text-align: center;
+    font-family: "Noto Serif SC", Georgia, serif;
+    font-size: 14px;
+    color: $diary-ink-soft;
+
+    &:empty { display: none; }
+  }
+}
+
+.diary-floating-audio {
+  position: fixed !important;
+  bottom: 22px !important;
+  right: $diary-edge !important;
+}
+
+// Audio buttons inside posts harmonized with HUD
+body.is-diary-page {
+  .mute-btn,
+  .music-btn,
+  #musicBtn {
+    position: fixed !important;
+    bottom: 20px !important;
+    right: $diary-edge !important;
+    z-index: 35 !important;
+    min-width: 33px !important;
+    height: 33px !important;
+    padding: 0 13px !important;
+    cursor: pointer;
+    border-radius: 24px !important;
+    border: 1px solid rgba(233, 205, 148, 0.35) !important;
+    background: rgba(12, 22, 34, 0.68) !important;
+    color: #f5ebd6 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+    font-family: "DM Sans", sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 600;
+  }
+}
+
+// =============================================================================
+// Contact Stationery Form inside Diary
+// =============================================================================
+
+.diary-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+
+  fieldset {
+    border: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 3px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: $diary-kicker;
+    text-transform: uppercase;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(164, 109, 72, 0.38);
+    background: rgba(255, 250, 238, 0.8);
+    color: $diary-ink;
+    font-family: "Noto Serif SC", "DM Sans", sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+    outline: none;
+    transition: border-color 0.14s ease, background 0.14s ease;
+
+    &:focus {
+      border-color: #35506b;
+      background: #fffdf6;
+    }
+
+    &.has-error {
+      border-color: #b5453a;
+    }
+  }
+
+  textarea {
+    min-height: 128px;
+    resize: vertical;
+  }
+
+  .diary-field-err {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    color: #b5453a;
+  }
+}
+
+.diary-source {
+  display: none !important;
+}
+
+// =============================================================================
+// Shared Midnight Desk Stage for Non-Diary Artifacts (Dossier & Letter)
+// =============================================================================
+.desk-stage {
+  position: relative;
+  z-index: 2;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+}
+
+.desk-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px $diary-edge 34px;
+}
+
+// =============================================================================
+// About Me — Archival Manila Dossier Folder (卷宗)
+// =============================================================================
+.dossier-folder {
+  position: relative;
+  width: min(860px, 94vw);
+  margin: auto;
+  padding: 16px 18px 18px;
+  border-radius: 0 12px 12px 12px;
+  background:
+    $diary-grain,
+    linear-gradient(155deg, #d7bc8d 0%, #c8a873 55%, #ba9863 100%);
+  border: 1px solid rgba(122, 86, 44, 0.58);
+  box-shadow:
+    0 28px 72px rgba(2, 7, 14, 0.72),
+    0 6px 18px rgba(2, 7, 14, 0.42),
+    inset 0 1px 0 rgba(255, 240, 206, 0.55),
+    inset 0 -2px 5px rgba(102, 68, 30, 0.28);
+  animation: diaryBookIn 0.65s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+.dossier-tab {
+  position: absolute;
+  top: -30px;
+  left: -1px;
+  height: 31px;
+  padding: 0 22px 0 18px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9px 14px 0 0;
+  background:
+    $diary-grain,
+    linear-gradient(180deg, #dec599 0%, #d5b988 100%);
+  border: 1px solid rgba(122, 86, 44, 0.58);
+  border-bottom: none;
+  box-shadow: inset 0 1px 0 rgba(255, 242, 212, 0.6);
+
+  span {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: #54371d;
+  }
+}
+
+.dossier-sheet {
+  position: relative;
+  padding: 28px 34px 24px;
+  border-radius: 3px;
+  background:
+    $diary-grain,
+    linear-gradient(180deg, #faf2dc 0%, #f4e6c7 100%);
+  border: 1px solid rgba(154, 121, 78, 0.32);
+  box-shadow:
+    0 1px 2px rgba(60, 38, 16, 0.16),
+    0 8px 24px rgba(56, 36, 14, 0.16);
+  color: $diary-ink;
+}
+
+// Metallic paperclip at top-right of the dossier sheet
+.dossier-clip {
+  position: absolute;
+  top: -14px;
+  right: 34px;
+  width: 22px;
+  height: 54px;
+  border-radius: 12px;
+  border: 3px solid #969ba4;
+  box-shadow: 1px 3px 6px rgba(24, 18, 10, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 6px 3px 8px;
+    border-radius: 8px;
+    border: 2.5px solid #7d838d;
+  }
+}
+
+.dossier-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dossier-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dossier-stamp {
+  width: 68px;
+  height: 68px;
+  margin: 0 24px 0 0;
+
+  b {
+    font-size: 13px;
+  }
+}
+
+.dossier-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 28px;
+  margin-top: 6px;
+}
+
+.dossier-facts {
+  a {
+    color: #35506b;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(53, 80, 107, 0.3);
+    &:hover { border-bottom-color: #35506b; }
+  }
+}
+
+.dossier-foot {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(164, 109, 72, 0.34);
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(120, 84, 52, 0.8);
+
+  a {
+    color: #5a422c;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+// =============================================================================
+// Contact — Unfolded Letter Stationery (一封信纸)
+// =============================================================================
+.letter-sheet {
+  position: relative;
+  width: min(660px, 94vw);
+  margin: auto;
+  padding: 34px 40px 30px;
+  border-radius: 3px;
+  background:
+    $diary-grain,
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 31px,
+      rgba(154, 126, 84, 0.13) 31px 32px
+    ),
+    linear-gradient(180deg, #faf2dc 0%, #f3e5c5 100%);
+  border: 1px solid rgba(164, 126, 78, 0.42);
+  box-shadow:
+    0 28px 72px rgba(2, 7, 14, 0.74),
+    0 6px 18px rgba(2, 7, 14, 0.4),
+    inset 0 1px 0 rgba(255, 250, 236, 0.8);
+  color: $diary-ink;
+  animation: diaryBookIn 0.65s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+// Subtle horizontal letter-fold creases
+.letter-crease {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 16px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(96, 66, 32, 0) 0%,
+    rgba(96, 66, 32, 0.08) 48%,
+    rgba(255, 252, 240, 0.42) 52%,
+    rgba(96, 66, 32, 0) 100%
+  );
+}
+
+.letter-crease-1 { top: 32%; }
+.letter-crease-2 { top: 67%; }
+
+.letter-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+// Perforated vintage postage stamp
+.letter-stamp {
+  flex-shrink: 0;
+  width: 68px;
+  height: 80px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: #f6e7c5;
+  border: 2px dotted rgba(164, 109, 72, 0.7);
+  outline: 3px solid #faf2dc;
+  box-shadow: 0 2px 6px rgba(60, 38, 16, 0.16);
+  transform: rotate(3.2deg);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  color: #9e4835;
+
+  span {
+    font-size: 7.5px;
+    letter-spacing: 0.14em;
+    font-weight: 600;
+  }
+  b {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+  small {
+    font-size: 7.5px;
+    letter-spacing: 0.12em;
+    color: #5f452d;
+  }
+}
+
+.letter-addr-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  border-radius: 3px;
+  border: 1px dashed rgba(164, 109, 72, 0.44);
+  background: rgba(255, 250, 236, 0.62);
+}
+
+.letter-addr-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.letter-addr-label {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: $diary-kicker;
+}
+
+.letter-email-code {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: $diary-ink;
+}
+
+.letter-addr-acts {
+  display: flex;
+  gap: 8px;
+}
+
+.letter-form {
+  position: relative;
+  z-index: 2;
+}
+
+.letter-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.letter-foot {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(164, 109, 72, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.letter-links {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  color: rgba(120, 84, 52, 0.78);
+
+  a {
+    color: #35506b;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+.letter-submit-acts {
+  display: flex;
+  gap: 8px;
+}
+
+.diary-btn.is-seal {
+  background: linear-gradient(180deg, #b8533f 0%, #9b3e2c 100%);
+  border-color: #7c2f20;
+  box-shadow: 0 2px 0 #662417;
+  color: #fff6e6;
+
+  &:hover {
+    background: linear-gradient(180deg, #c45c47 0%, #a84633 100%);
+  }
+}
+
+@media (max-width: 760px) {
+  .dossier-grid,
+  .letter-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .dossier-sheet {
+    padding: 22px 20px 18px;
+  }
+
+  .dossier-stamp-wrap {
+    display: none;
+  }
+
+  .letter-sheet {
+    padding: 24px 20px 22px;
+  }
+}
+
+// =============================================================================
+// Responsive Single-Page Diary Mode (Mobile / Narrow Windows <= 860px)
+// =============================================================================
+@media (max-width: 860px) {
+  .diary-side-tabs {
+    display: none;
+  }
+
+  .diary-book-wrap {
+    width: 94vw;
+    height: calc(100dvh - 148px);
+    min-height: 360px;
+  }
+
+  .diary-cover {
+    padding: 9px 10px 11px;
+  }
+
+  .diary-ribbon,
+  .diary-spine {
+    display: none;
+  }
+
+  .diary-spread {
+    grid-template-columns: 1fr;
+  }
+
+  .diary-page-right {
+    display: none;
+  }
+
+  .diary-page-left {
+    border-right: none;
+    padding: 22px 20px 36px;
+  }
+
+  .diary-folio-foot {
+    left: 20px;
+    right: 20px;
+  }
+
+  .diary-turn-leaf {
+    width: 100%;
+  }
+
+  .diary-hud-top {
+    padding: 12px 14px 6px;
+  }
+
+  .diary-tool span {
+    display: none;
+  }
+}

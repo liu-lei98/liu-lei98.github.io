@@ -1,6 +1,99 @@
-<section class="world-stage" data-world="1-2">
-  {% include academic-profile.html %}
-</section>
-<section class="world-stage" data-world="1-3">
-  {% include academic-papers.html %}
-</section>
+<article class="dossier-folder" aria-label="About Me Dossier">
+  <!-- Manila Folder Top Tab -->
+  <div class="dossier-tab" aria-hidden="true">
+    <span>FILE 01 · ABOUT ME</span>
+  </div>
+
+  <!-- Clipped Archival Cream Dossier Sheet -->
+  <div class="dossier-sheet">
+    <div class="dossier-clip" aria-hidden="true"></div>
+
+    <header class="dossier-head">
+      <div class="dossier-id">
+        <div class="diary-monogram" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="30" height="30" fill="none" stroke="#9a6341" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="18" cy="20" rx="5.5" ry="12" stroke="#2c4460"/>
+            <path d="M8 20h10M23.5 14l9-4M23.5 20h9.5M23.5 26l9 4" stroke="#b35c3e"/>
+          </svg>
+        </div>
+        <div>
+          <p class="diary-kicker">DOSSIER · 01</p>
+          <h1 class="diary-h1" style="margin:0;">About Me</h1>
+        </div>
+      </div>
+
+      <div class="dossier-stamp-wrap" aria-hidden="true">
+        <div class="diary-stamp dossier-stamp"><span><b>Lei Liu</b></span></div>
+      </div>
+    </header>
+
+    <hr class="diary-rule">
+
+    <div class="dossier-grid">
+      <!-- Left Column: Identity, Bio, Links -->
+      <section class="dossier-col">
+        <p class="diary-kicker" data-diary-zh="基本资料 · PROFILE" data-diary-en="PROFILE">基本资料 · PROFILE</p>
+        <p class="diary-lead" data-diary-zh="我是刘磊，主要做光谱重建和深度展开。平时也记录一些照片和短记。" data-diary-en="I’m Lei Liu. I work on spectral reconstruction and deep unfolding, and keep short notes and photos on the side.">我是刘磊，主要做光谱重建和深度展开。平时也记录一些照片和短记。</p>
+
+        <dl class="diary-facts dossier-facts">
+          <dt>Name</dt>
+          <dd>Lei Liu · 刘磊</dd>
+          <dt>ORCID</dt>
+          <dd><a href="https://orcid.org/0000-0001-9271-3304" target="_blank" rel="noopener">0000-0001-9271-3304 ↗</a></dd>
+          <dt>Email</dt>
+          <dd><a href="mailto:liu_lei_98@163.com">liu_lei_98@163.com</a></dd>
+          <dt>Tools</dt>
+          <dd>Python · PyTorch · MATLAB · LaTeX · Docker</dd>
+        </dl>
+
+        <div class="diary-btn-row">
+          <a class="diary-btn is-primary" href="https://orcid.org/0000-0001-9271-3304" target="_blank" rel="noopener">ORCID ↗</a>
+          <a class="diary-btn" href="https://github.com/liu-lei98" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </section>
+
+      <!-- Right Column: Research Summary + Notes Index -->
+      <section class="dossier-col">
+        <p class="diary-kicker" data-diary-zh="研究方向 · RESEARCH" data-diary-en="RESEARCH">研究方向 · RESEARCH</p>
+        <div class="diary-pillar-list">
+          <div class="diary-pillar">
+            <strong>Spectral Reconstruction</strong>
+            <p data-diary-zh="从一次编码测量中恢复多通道光谱。" data-diary-en="Recover multi-channel spectra from a single coded measurement.">从一次编码测量中恢复多通道光谱。</p>
+          </div>
+          <div class="diary-pillar">
+            <strong>Deep Unfolding</strong>
+            <p data-diary-zh="把迭代优化步骤展开成网络结构。" data-diary-en="Unfold iterative optimization into a neural network.">把迭代优化步骤展开成网络结构。</p>
+          </div>
+        </div>
+
+        <p class="diary-kicker" data-diary-zh="随笔 · NOTES" data-diary-en="NOTES">随笔 · NOTES</p>
+        <div class="diary-post-links">
+          {% for post in site.posts limit:3 %}
+          <a class="diary-post-link" href="{{ post.url | prepend: site.baseurl }}">
+            {% if post.optimized_image %}
+              <img src="{{ post.optimized_image | prepend: site.baseurl }}" alt="{{ post.title }}">
+            {% elsif post.image %}
+              <img src="{{ post.image | prepend: site.baseurl }}" alt="{{ post.title }}">
+            {% else %}
+              <img src="{{ '/assets/img/off.jpg' | prepend: site.baseurl }}" alt="{{ post.title }}">
+            {% endif %}
+            <div>
+              <strong>{{ post.title }}</strong>
+              <small>{{ post.date | date: "%Y · %m · %d" }}</small>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <div class="dossier-foot">
+      <span>LEI LIU · FILE 01</span>
+      <span>
+        <a href="https://orcid.org/0000-0001-9271-3304" target="_blank" rel="noopener">ORCID</a> ·
+        <a href="https://ieeexplore.ieee.org/author/37085473839" target="_blank" rel="noopener">IEEE</a> ·
+        <a href="https://space.bilibili.com/3213366" target="_blank" rel="noopener">Bilibili</a>
+      </span>
+    </div>
+  </div>
+</article>

@@ -2,32 +2,23 @@
 layout: default
 ---
 
-<div class="secondary-world-bg" aria-hidden="true">
-  {% if page.url == '/about/' %}
-    {% include pixel-world-scene.html scene="about" %}
-  {% else %}
-    {% include pixel-world-scene.html scene="contact" %}
-  {% endif %}
+{% if page.url == '/about/' %}
+<div class="desk-stage desk-stage-dossier" id="desk-stage">
+  {% include desk-hud.html active_tab='about' back_hash='#world-profile' kicker='About Me' show_sound=false %}
+  <main class="desk-main" aria-label="About Me Dossier">
+    {{ content }}
+  </main>
 </div>
-
-<div class="post secondary-quest-shell">
-  {% if page.url == '/about/' %}
-    <div class="quest-nav-strip">
-      <span>关于</span>
-      <a class="quest-back-btn" href="{{ site.baseurl }}/#world-profile" data-i18n="quest.backHome">← 返回首页</a>
-    </div>
-    <article class="post-content fullwidth">
-      {{ content }}
-    </article>
-  {% else %}
-    <article class="post-content fullwidth quest-dialog">
-      <div class="pixel-window-bar quest-bar">
-        <span>{{ page.title | default: "详情" }}</span>
-        <a class="quest-back-btn" href="{{ site.baseurl }}/#world-start" data-i18n="quest.backHome">← 返回首页</a>
-      </div>
-      <div class="quest-dialog-body">
-        {{ content }}
-      </div>
-    </article>
-  {% endif %}
+{% elsif page.url == '/contact/' %}
+<div class="desk-stage desk-stage-letter" id="desk-stage">
+  {% include desk-hud.html active_tab='contact' back_hash='#world-contact' kicker='Contact' show_sound=false %}
+  <main class="desk-main" aria-label="Contact Letter">
+    {{ content }}
+  </main>
 </div>
+{% else %}
+  {% include diary-chrome.html active_tab='research' back_hash='#world-papers' kicker_zh='Research' kicker_en='Research' %}
+  <div class="diary-source" aria-hidden="true">
+    {{ content }}
+  </div>
+{% endif %}

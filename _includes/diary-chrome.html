@@ -1,0 +1,67 @@
+{% assign back_hash = include.back_hash | default: '#world-start' %}
+{% assign active_tab = include.active_tab | default: 'post' %}
+{% assign diary_kicker = include.kicker_zh | default: 'Notes' %}
+
+<div class="diary-stage" id="diary-stage" data-active-tab="{{ active_tab }}">
+  {% include desk-hud.html active_tab=active_tab back_hash=back_hash kicker=diary_kicker show_sound=true %}
+
+  <!-- Centered Open Leather-Bound Diary (Used only for Research & Notes) -->
+  <main class="diary-desk" aria-label="日记本阅读台">
+    <div class="diary-book-wrap">
+      <div class="diary-cover">
+        <div class="diary-ribbon" aria-hidden="true"></div>
+        <div class="diary-paper-block">
+          <div class="diary-spine" aria-hidden="true"></div>
+
+          <div class="diary-spread" id="diary-spread">
+            <section class="diary-page diary-page-left" id="diary-page-left" aria-label="左页">
+              <div class="diary-page-inner" id="diary-left-slot"></div>
+              <button type="button" class="diary-corner diary-corner-prev" id="diary-corner-prev" aria-label="翻到上一页" title="上一页">
+                <span aria-hidden="true">‹</span>
+              </button>
+              <div class="diary-folio-foot">
+                <span class="diary-folio-num" id="diary-left-num">01</span>
+                <span class="diary-folio-mark">LEI LIU</span>
+              </div>
+            </section>
+
+            <section class="diary-page diary-page-right" id="diary-page-right" aria-label="右页">
+              <div class="diary-page-inner" id="diary-right-slot"></div>
+              <button type="button" class="diary-corner diary-corner-next" id="diary-corner-next" aria-label="翻到下一页" title="下一页">
+                <span aria-hidden="true">›</span>
+              </button>
+              <div class="diary-folio-foot">
+                <span class="diary-folio-mark" id="diary-right-mark">LEI LIU</span>
+                <span class="diary-folio-num" id="diary-right-num">02</span>
+              </div>
+            </section>
+
+            <div class="diary-turn-leaf" id="diary-turn-leaf" aria-hidden="true">
+              <div class="diary-turn-face diary-turn-front"></div>
+              <div class="diary-turn-face diary-turn-back"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="diary-hud-bottom">
+    <div class="diary-pager-box" role="group" aria-label="翻阅日记页码">
+      <div class="diary-pager-row">
+        <button type="button" class="diary-nav-btn" id="diary-prev-btn" aria-label="上一跨页">
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+        </button>
+        <span class="diary-pager-num" id="diary-pager-num">01–02 / 02</span>
+        <div class="diary-slider-wrap">
+          <div class="diary-ticks" id="diary-ticks" aria-hidden="true"></div>
+          <input type="range" id="diary-slider" min="0" max="0" step="1" value="0" aria-label="翻页滑块">
+        </div>
+        <button type="button" class="diary-nav-btn" id="diary-next-btn" aria-label="下一跨页">
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+      </div>
+      <div class="diary-pager-desc" data-diary-zh="点击页脚折角 · 滑动或按 ← → 翻阅" data-diary-en="CLICK PAGE CORNER · DRAG OR PRESS ← → TO FLIP">点击页脚折角 · 滑动或按 ← → 翻阅</div>
+    </div>
+  </div>
+</div>

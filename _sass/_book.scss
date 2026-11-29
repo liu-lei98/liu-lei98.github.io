@@ -1,0 +1,1013 @@
+/* ==========================================================================
+   3D POP-UP BOOK HOMEPAGE (Folded Atlas tactile cardstock & pocket card UI)
+   ========================================================================== */
+$book-display: "Fraunces", "Noto Serif SC", Georgia, serif;
+$book-serif: Georgia, "Noto Serif SC", "Songti SC", serif;
+$book-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+$book-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+$book-cream: #f9eacd;
+$book-gold: #f3c780;
+$book-ink: #3c392b;
+$book-edge: clamp(20px, 3.6vw, 60px);
+
+$paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.34 0 0 0 0 0.18 0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+body.is-book-home {
+  overflow: hidden !important;
+  height: 100vh;
+  height: 100dvh;
+  background: #182a3e;
+  color: $book-cream;
+  font-family: $book-sans;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.is-book-home::before,
+body.is-book-home > .bar-header,
+body.is-book-home > footer,
+body.is-book-home .pixel-hud-runner {
+  display: none !important;
+}
+
+body.is-book-home > section.content {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+}
+
+.book-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  font-family: $book-sans;
+  background:
+    radial-gradient(ellipse 62% 52% at 50% 62%, rgba(255, 214, 150, 0.16) 0%, rgba(255, 214, 150, 0) 70%),
+    radial-gradient(ellipse 90% 80% at 50% 56%, #2f4b68 0%, #1c3048 54%, #111e2f 100%);
+
+  button,
+  input,
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: inherit;
+    font-weight: inherit;
+  }
+}
+
+.book-3d-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    cursor: grab;
+    touch-action: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+}
+
+.book-desk-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(10, 20, 34, 0.42), transparent 22%, transparent 74%, rgba(9, 18, 30, 0.78)),
+    radial-gradient(ellipse at 49% 50%, transparent 52%, rgba(8, 15, 26, 0.36) 100%);
+}
+
+/* Die-cut cardstock landmark pin below the 3D prop */
+.book-landmark-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid #997647;
+  border-radius: 4px;
+  color: #493c29;
+  background: #fae7b7 $paper-grain;
+  box-shadow: 0 3px 0 #95734b, 1px 6px 14px rgba(20, 16, 10, 0.34);
+  font: 600 12px $book-sans;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, background-color 0.15s ease;
+  will-change: transform;
+
+  &::before {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    bottom: -5px;
+    left: 48%;
+    background: #fae7b7;
+    transform: rotate(45deg);
+    border-right: 1px solid #997647;
+    border-bottom: 1px solid #997647;
+  }
+
+  &.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &:hover {
+    background-color: #ffeec8;
+  }
+}
+
+.book-pin-spark {
+  color: #b44a39;
+  font-size: 11px;
+}
+
+/* Top-left brand + chapter title */
+.book-header {
+  position: absolute;
+  top: max(19px, env(safe-area-inset-top));
+  left: $book-edge;
+  z-index: 12;
+  max-width: 460px;
+  pointer-events: none;
+}
+
+.book-brand {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0;
+  margin: 0 0 clamp(22px, 3.6vh, 42px);
+  background: transparent;
+  border: 0;
+  color: $book-cream;
+  cursor: pointer;
+  text-align: left;
+
+  &:hover {
+    opacity: 0.88;
+  }
+}
+
+.book-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: #e9cd94;
+  color: #263b54;
+  transform: rotate(-3deg);
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 rgba(10, 20, 34, 0.45);
+}
+
+.book-brand-copy {
+  display: block;
+
+  strong {
+    display: block;
+    font: 700 21px/1.05 $book-display;
+    letter-spacing: -0.6px;
+    color: $book-cream;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font: 500 8.5px/1.5 $book-mono;
+    letter-spacing: 1.7px;
+    color: #cfd6dc;
+  }
+}
+
+.book-chapter-meta {
+  text-shadow: 0 2px 10px rgba(10, 20, 34, 0.45);
+  transition: opacity 0.2s ease;
+}
+
+.book-chapter-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 9.5px/1.5 $book-mono;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: $book-gold;
+}
+
+.book-eyebrow-rule {
+  width: 26px;
+  height: 1px;
+  background: #ddc28f;
+}
+
+.book-chapter-title {
+  margin: 6px 0 5px;
+  font: 900 #{"clamp(32px, 4.1vw, 62px)"}/1.04 $book-display !important;
+  letter-spacing: -0.04em;
+  color: $book-cream;
+}
+
+.book-chapter-sub {
+  margin: 0;
+  font: italic 16px/1.4 $book-serif;
+  color: #e5dec9;
+
+  &:empty { display: none; }
+}
+
+.book-chapter-hint {
+  margin: 8px 0 0;
+  max-width: 32ch;
+  font: 600 12.5px/1.45 $book-sans;
+  color: #f1d59a;
+}
+
+/* Top-right tool pills */
+.book-tools {
+  position: absolute;
+  top: max(19px, env(safe-area-inset-top));
+  right: $book-edge;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.book-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid rgba(240, 220, 177, 0.31);
+  border-radius: 24px;
+  background: rgba(23, 39, 60, 0.84);
+  color: #f6ebce;
+  font: 600 12px $book-sans !important;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+
+  &:hover {
+    background: #2f4d70;
+  }
+
+  &[aria-pressed="true"],
+  &[aria-expanded="true"] {
+    background: #efcb89;
+    color: #24364b;
+  }
+
+  &.book-tool-icon {
+    width: 34px;
+    padding: 0;
+  }
+}
+
+/* Compact Table of Contents card (matching #pageDialog tactile paper) */
+.book-toc-popover {
+  position: absolute;
+  top: 64px;
+  right: $book-edge;
+  z-index: 32;
+  width: 280px;
+  padding: 16px 18px 14px;
+  border: 3px solid #a46d48;
+  border-radius: 9px;
+  background: #f2e5c6 $paper-grain;
+  color: $book-ink;
+  box-shadow: 0 16px 50px rgba(8, 16, 28, 0.55);
+
+  &[hidden] {
+    display: none !important;
+  }
+}
+
+.book-toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font: 500 9.5px/1.4 $book-mono;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #9a6341;
+}
+
+.book-toc-close {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid #b09a75;
+  background: #eee2c3;
+  color: #66543c;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.book-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 9px;
+    border-radius: 5px;
+    border: 0;
+    background: transparent;
+    color: $book-ink;
+    font: 600 13px $book-sans;
+    text-align: left;
+    cursor: pointer;
+
+    b {
+      font: 600 11px $book-mono;
+      color: #9a6341;
+    }
+
+    &:hover,
+    &.is-active {
+      background: #e6d2a2;
+      color: #241e14;
+    }
+  }
+}
+
+/* Bottom-left narration & underlined Read button */
+.book-caption {
+  position: absolute;
+  left: $book-edge;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  z-index: 12;
+  max-width: min(50%, 540px);
+  transition: opacity 0.2s ease;
+}
+
+.book-caption-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 9.5px/1.5 $book-mono;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: $book-gold;
+}
+
+.book-caption-text {
+  margin: 6px 0 8px;
+  font: 400 #{"clamp(16.5px, 1.5vw, 21px)"}/1.4 $book-serif;
+  color: #fff3d9;
+  text-wrap: pretty;
+  text-shadow: 0 2px 6px rgba(10, 20, 34, 0.55);
+}
+
+.book-read-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(240, 199, 128, 0.52);
+  background: none;
+  color: #f5d08a;
+  font: 600 13px $book-sans !important;
+  cursor: pointer;
+
+  &:hover {
+    color: #ffe5b0;
+    border-bottom-color: #ffe5b0;
+  }
+}
+
+/* Bottom-right transport bar */
+.book-pager-box {
+  position: absolute;
+  right: $book-edge;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  z-index: 22;
+  width: clamp(245px, 27vw, 390px);
+  padding: 9px 16px 8px;
+  background: rgba(18, 32, 50, 0.8);
+  border: 1px solid rgba(216, 199, 155, 0.28);
+  border-radius: 13px;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.book-pager-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 500 9px/1.5 $book-mono;
+  letter-spacing: 1.35px;
+  text-transform: uppercase;
+  color: $book-gold;
+}
+
+.book-pager-num {
+  color: #eee2bf;
+  font-weight: 500;
+}
+
+.book-pager-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.book-arrow-btn {
+  width: 36px;
+  height: 32px;
+  padding: 0;
+  border-radius: 24px;
+  border: 1px solid rgba(240, 220, 177, 0.31);
+  background: rgba(28, 48, 72, 0.85);
+  color: #f6ebce;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  &:hover:not(:disabled) {
+    background: #35577e;
+  }
+
+  &:disabled {
+    opacity: 0.42;
+    cursor: default;
+  }
+}
+
+.book-slider-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  display: grid;
+  align-items: center;
+
+  input[type="range"] {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 30px;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: ew-resize;
+    touch-action: none;
+
+    &::-webkit-slider-runnable-track {
+      height: 2px;
+      background: transparent;
+    }
+
+    &::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -7px;
+      border-radius: 50%;
+      background: #f4ce8a;
+      border: 3px solid #2b4564;
+      box-shadow: 0 0 0 1px #e9c486;
+    }
+
+    &::-moz-range-track {
+      height: 1px;
+      background: transparent;
+    }
+
+    &::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #f4ce8a;
+      border: 2px solid #2b4564;
+    }
+  }
+}
+
+.book-slider-ticks {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 17px;
+  height: 1px;
+  background: rgba(205, 196, 164, 0.65);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+
+  span {
+    width: 1px;
+    height: 5px;
+    background: #d5c79c;
+  }
+}
+
+.book-stage.is-turning {
+  .book-chapter-meta,
+  .book-caption {
+    opacity: 0;
+  }
+
+  .book-read-btn {
+    pointer-events: none;
+  }
+}
+
+.book-stage.is-reading .book-landmark-pin {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   COMPACT POCKET READING CARD (Exact Folded Atlas #pageDialog proportions)
+   ========================================================================== */
+.book-reader-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding: 68px $book-edge max(118px, 12.5vh) $book-edge;
+  background: rgba(10, 22, 36, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+
+  &.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &:not([data-mode="home"]) {
+    justify-content: center;
+    align-items: center;
+    padding: 36px 20px;
+    overflow-y: auto;
+    background: rgba(7, 14, 23, 0.72);
+    backdrop-filter: blur(5px);
+  }
+}
+
+.book-artifact[hidden] {
+  display: none !important;
+}
+
+.book-artifact-dossier,
+.book-artifact-letter {
+  overflow: visible;
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-artifact-dossier {
+  margin-top: 26px;
+}
+
+.book-artifact-diary {
+  height: min(630px, calc(100dvh - 84px));
+  min-height: 440px;
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+  .diary-page-inner {
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .diary-post-link .notes-thumb {
+    display: block;
+    width: 58px;
+    height: 44px;
+    padding: 0;
+    margin: 0;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+}
+
+.book-reader-backdrop.is-open .book-artifact-dossier,
+.book-reader-backdrop.is-open .book-artifact-letter,
+.book-reader-backdrop.is-open .book-artifact-diary {
+  transform: translateY(0) scale(1);
+}
+
+.overlay-close-btn {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  z-index: 30;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(233, 205, 148, 0.55);
+  background: #172536;
+  color: #f5ebd6;
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(2, 7, 14, 0.55);
+  transition: background 0.14s ease, transform 0.14s ease;
+
+  &:hover {
+    background: #23374f;
+    transform: scale(1.06);
+  }
+}
+
+.book-reader-card {
+  position: relative;
+  width: min(382px, 92vw);
+  max-height: calc(100dvh - 196px);
+  overflow-y: auto;
+  padding: 24px 25px 21px;
+  color: $book-ink;
+  background: #f2e5c6 $paper-grain;
+  border: 3px solid #a46d48;
+  border-radius: 9px;
+  box-shadow: 0 16px 60px rgba(8, 18, 30, 0.55);
+  font-family: $book-sans;
+  transform: translateY(10px) scale(0.985);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  scrollbar-width: thin;
+  scrollbar-color: #b79c73 transparent;
+
+  h2, h3, p, a, span, small, strong, button, code {
+    font-family: inherit;
+  }
+}
+
+.book-reader-backdrop.is-open .book-reader-card {
+  transform: translateY(0) scale(1);
+}
+
+.book-reader-close {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #b09a75;
+  border-radius: 50%;
+  background: #eee2c3;
+  color: #66543c;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+
+  &:hover {
+    background: #e4d3ab;
+  }
+}
+
+.book-reader-kicker,
+.page-smallcap {
+  font: 500 9.5px/1.5 $book-mono !important;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #9a6341;
+}
+
+.book-reader-title {
+  margin: 6px 32px 12px 0;
+  font: 900 #{"clamp(26px, 2.8vw, 35px)"}/1.08 $book-display !important;
+  letter-spacing: -0.04em;
+  color: $book-ink;
+}
+
+.book-panel[hidden] {
+  display: none !important;
+}
+
+.page-prose {
+  margin: 8px 0 13px;
+  font: 400 16.5px/1.5 $book-serif !important;
+  color: $book-ink;
+}
+
+.page-paper-title {
+  font-weight: 700 !important;
+  font-family: $book-display !important;
+  font-size: 16px !important;
+  line-height: 1.38 !important;
+}
+
+.page-signal {
+  display: block;
+  margin: 9px 0 11px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #e2dac0;
+  color: #3b3526;
+  font: 500 12.5px/1.45 $book-mono !important;
+}
+
+.page-note {
+  margin: 12px 0;
+  padding-top: 11px;
+  border-top: 1px solid rgba(173, 152, 113, 0.38);
+
+  p {
+    margin: 4px 0 0;
+    font: 600 13px/1.5 $book-sans !important;
+    color: #4a4332;
+  }
+
+  a {
+    color: #7c4c2b;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: #3c392b;
+    }
+  }
+}
+
+.page-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+
+.page-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.page-stamp {
+  display: inline-block;
+  padding: 3px 7px;
+  border: 2px solid #6b7d5e;
+  color: #486340;
+  transform: rotate(-3deg);
+  font: 600 9.5px/1.2 $book-mono !important;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.page-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border: 1px solid #a78b58;
+  border-radius: 4px;
+  box-shadow: 0 2px 0 #ac9062;
+  background: #fff5d8;
+  color: $book-ink;
+  font: 600 12.5px/1.2 $book-sans !important;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.14s ease;
+
+  &:hover {
+    background: #fffaea;
+    color: $book-ink;
+  }
+
+  &:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #ac9062;
+  }
+
+  &.is-gold {
+    background: #edc781;
+
+    &:hover {
+      background: #f3d293;
+    }
+  }
+
+  &.is-choice {
+    padding: 5px 9px;
+    font: 600 11.5px/1.1 $book-mono !important;
+
+    &[aria-pressed="true"] {
+      background: #35506b;
+      border-color: #293f56;
+      box-shadow: 0 2px 0 #1f3144;
+      color: #fff2cf;
+    }
+  }
+}
+
+/* Compact post list on Chapter 04 */
+.page-post-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(173, 152, 113, 0.38);
+  margin: 10px 0 2px;
+}
+
+.page-post-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px;
+  border-bottom: 1px solid rgba(173, 152, 113, 0.32);
+  color: $book-ink;
+  text-decoration: none;
+
+  &:hover strong {
+    color: #8f512c;
+  }
+}
+
+.page-post-thumb {
+  width: 48px !important;
+  height: 36px !important;
+  min-height: 0 !important;
+  border-radius: 3px;
+  border: 1px solid #b59b70;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #e5dac0;
+
+  img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.page-post-copy {
+  flex: 1;
+  min-width: 0;
+
+  strong {
+    display: block;
+    font: 700 13.5px/1.3 $book-serif !important;
+    color: $book-ink;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font: 500 10px/1.2 $book-mono !important;
+    color: #846949;
+  }
+}
+
+.page-post-arrow {
+  color: #9a6341;
+  font-size: 13px;
+}
+
+/* Mobile */
+@media (max-width: 720px) {
+  .book-header {
+    top: max(12px, env(safe-area-inset-top));
+    left: 16px;
+  }
+
+  .book-brand {
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+
+  .book-brand-mark {
+    width: 29px;
+    height: 29px;
+  }
+
+  .book-brand-copy strong {
+    font-size: 17px;
+  }
+
+  .book-brand-copy small {
+    font-size: 6.5px;
+  }
+
+  .book-chapter-title {
+    font-size: clamp(29px, 7.6vw, 41px) !important;
+  }
+
+  .book-chapter-sub {
+    font-size: 14px;
+  }
+
+  .book-chapter-hint {
+    font-size: 11px;
+  }
+
+  .book-tools {
+    top: max(12px, env(safe-area-inset-top));
+    right: 16px;
+    gap: 4px;
+  }
+
+  .book-tool-pill {
+    padding: 6px 9px;
+  }
+
+  #book-reset-label,
+  #book-toc-label {
+    display: none;
+  }
+
+  .book-toc-popover {
+    right: 16px;
+    left: 16px;
+    width: auto;
+  }
+
+  .book-caption {
+    left: 16px;
+    right: 16px;
+    bottom: 96px;
+    max-width: none;
+  }
+
+  .book-caption-text {
+    font-size: 15.5px;
+    margin: 4px 0 6px;
+  }
+
+  .book-pager-box {
+    left: 16px;
+    right: 16px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: auto;
+    padding: 6px 10px 4px;
+  }
+
+  .book-landmark-pin {
+    font-size: 11px;
+    padding: 6px 9px;
+  }
+
+  .book-reader-backdrop {
+    padding: 12px 8px max(86px, env(safe-area-inset-bottom));
+    justify-content: center;
+  }
+
+  .book-reader-card {
+    width: calc(100vw - 16px);
+    max-height: 58dvh;
+    padding: 20px 18px 17px;
+  }
+}

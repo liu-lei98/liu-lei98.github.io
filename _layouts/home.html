@@ -8,307 +8,457 @@ layout: main
     {% assign posts = site.posts | where_exp:"post","post.is_generated != true" %}
 {% endif %}
 
-<main class="world-3d-root" id="world-3d-root" role="main">
-  <!-- Fullscreen Three.js 2.5D Pixel World Canvas -->
-  <div class="world-3d-canvas" id="world-3d-canvas" aria-label="Lei Liu 的 2.5D 像素主页"></div>
-  <div class="tilt-shift-vignette" aria-hidden="true"></div>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,600..900;1,9..144,400..600&family=IBM+Plex+Mono:wght@500;600&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <!-- Title Screen Overlay (Aurelis-style Press Any Key Entry) -->
-  <div class="title-screen" id="title-screen" role="button" tabindex="0" aria-label="点击进入 Lei Liu 的主页">
-    <div class="title-center">
-      <div class="title-star" aria-hidden="true">✦</div>
-      <h1 class="title-pixel-logo">LEI LIU</h1>
-      <div class="title-ornament" aria-hidden="true">
-        <span></span><i>◆</i><span></span>
-      </div>
-      <p class="title-sub" data-i18n="world.titleSub">计算成像 · 光谱重建 · 深度展开</p>
-      <p class="title-press">
-        <span class="tp-gem">◆</span>
-        <span data-i18n="world.pressAny">按任意键或点击进入 · Press any key</span>
-        <span class="tp-gem">◆</span>
-      </p>
-    </div>
-    <div class="title-bottom-bar">
-      <span class="title-credit">LEI LIU · COMPUTATIONAL IMAGING</span>
-      <div class="title-lang-switch" role="group" aria-label="Language">
-        <button type="button" data-title-lang="zh" class="is-active">中文</button>
-        <span aria-hidden="true">·</span>
-        <button type="button" data-title-lang="en">EN</button>
-      </div>
-    </div>
-  </div>
+<main class="book-stage" id="book-stage" role="main" aria-label="Lei Liu 交互式立体翻页主页">
+  <!-- Fullscreen 3D Pop-Up Book Canvas -->
+  <div class="book-3d-canvas" id="book-3d-canvas" aria-label="3D 立体翻页书画布"></div>
+  <div class="book-desk-vignette" aria-hidden="true"></div>
 
-  <!-- In-World RPG HUD -->
-  <div class="world-hud" id="world-hud">
-    <!-- Top-Left: Current Zone Banner -->
-    <div class="hud-zone-banner" aria-live="polite">
-      <span class="hud-zone-star" aria-hidden="true">✦</span>
-      <div class="hud-zone-text">
-        <strong id="hud-zone-title">首页</strong>
-        <small id="hud-zone-sub">Lei Liu · 计算成像</small>
-      </div>
-    </div>
+  <!-- Die-Cut Cardstock Landmark Tag over the 3D Prop -->
+  <button type="button" class="book-landmark-pin" id="book-landmark-pin">
+    <span class="book-pin-spark" aria-hidden="true">✦</span>
+    <span id="book-landmark-text">打开主页</span>
+  </button>
 
-    <!-- Top-Right: Time Clock + Interactive Pixel Minimap + Quick Warp -->
-    <aside class="hud-right-stack" aria-label="时间与小地图">
-      <button type="button" class="hud-clock-card" id="hud-clock-card" title="点击或按 T 切换清晨/晴昼/暮光/星夜">
-        <span class="hud-clock-icon" id="hud-clock-icon" aria-hidden="true">☀</span>
-        <div class="hud-clock-meta">
-          <strong id="hud-clock-time">14:00</strong>
-          <small id="hud-clock-phase">晴昼</small>
-          <span class="hud-clock-track"><i id="hud-clock-bar" style="width:52%"></i></span>
-        </div>
-      </button>
-
-      <div class="hud-minimap-frame">
-        <span class="minimap-compass" aria-hidden="true">N</span>
-        <canvas id="hud-minimap" width="128" height="128" title="点击小地图地标快速传送"></canvas>
-      </div>
-
-      <div class="hud-warp-strip" role="navigation" aria-label="快捷传送地标">
-        <button type="button" data-warp-zone="about" title="关于">
-          <i style="background:#7dd3fc"></i><span data-i18n="menu.about">关于</span>
-        </button>
-        <button type="button" data-warp-zone="research" title="研究">
-          <i style="background:#c084fc"></i><span data-i18n="menu.research">研究</span>
-        </button>
-        <button type="button" data-warp-zone="gallery" title="随笔">
-          <i style="background:#6ee7b7"></i><span data-i18n="menu.notes">随笔</span>
-        </button>
-        <button type="button" data-warp-zone="contact" title="联系">
-          <i style="background:#fb923c"></i><span data-i18n="menu.contact">联系</span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- Bottom-Left: Collapsible Controls Panel -->
-    <aside class="hud-controls" id="hud-controls" aria-label="操作指南">
-      <div class="hud-controls-head">
-        <span>CONTROLS</span>
-        <button type="button" id="hud-controls-toggle" aria-label="折叠或展开操作说明">H</button>
-      </div>
-      <ul class="hud-controls-list">
-        <li><kbd>WASD</kbd><span data-i18n="ctrl.move">移动 / 点击地面行走</span></li>
-        <li><kbd>Shift</kbd><span data-i18n="ctrl.run">奔跑</span></li>
-        <li><kbd>Space</kbd><span data-i18n="ctrl.interact">互动 / 跳跃</span></li>
-        <li><kbd>Q / E</kbd><span data-i18n="ctrl.cam">旋转镜头 / 滚轮缩放</span></li>
-        <li><kbd>T</kbd><span data-i18n="ctrl.time">切换昼夜</span></li>
-        <li><kbd>M</kbd><span data-i18n="ctrl.sfx">8-bit 音效</span></li>
-      </ul>
-    </aside>
-
-    <!-- Bottom-Center: Nearby Landmark Interaction Prompt -->
-    <button type="button" class="interact-prompt" id="interact-prompt">
-      <kbd>Space</kbd>
-      <span id="interact-prompt-text">打开研究 · 浏览论文</span>
+  <!-- Top-Left Brand + Current Spread Heading -->
+  <header class="book-header">
+    <button type="button" class="book-brand" id="book-brand-btn" aria-label="回到第一页">
+      <span class="book-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 5.5c3.5-1 6.6-.5 9.5 2 2.9-2.5 6-3 9.5-2v13c-3.7-1.1-7-.3-9.5 1.6-2.5-1.9-5.8-2.7-9.5-1.6zM12 7.5v12M5.3 8.5c1.5 0 2.8.4 4 1.2"/>
+        </svg>
+      </span>
+      <span class="book-brand-copy">
+        <strong>Lei Liu</strong>
+      </span>
     </button>
-  </div>
 
-  <!-- Centered Pixel Parchment Modal for Landmark Content -->
-  <div class="world-modal-backdrop" id="world-modal-backdrop" aria-hidden="true">
-    <div class="world-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="world-modal-title">
-      <header class="world-modal-header">
-        <div>
-          <h2 id="world-modal-title">研究</h2>
-          <p id="world-modal-sub">学术发表 · ORCID</p>
+    <div class="book-chapter-meta" aria-live="polite">
+      <div class="book-chapter-eyebrow">
+        <span class="book-eyebrow-rule" aria-hidden="true"></span>
+        <span id="book-chapter-kicker">PAGE 01 / 05 · HOME</span>
+      </div>
+      <h1 class="book-chapter-title" id="book-chapter-title">Home</h1>
+      <p class="book-chapter-sub" id="book-chapter-sub"></p>
+      <p class="book-chapter-hint" id="book-chapter-hint">翻页，或点书上的物件。</p>
+    </div>
+  </header>
+
+  <!-- Top-Right Book Tools -->
+  <nav class="book-tools" aria-label="书页工具">
+    <button type="button" class="book-tool-pill" id="book-reset-btn" title="重置视角">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m12 3 10 5-10 5L2 8zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>
+      </svg>
+      <span id="book-reset-label">重置视角</span>
+    </button>
+    <button type="button" class="book-tool-pill book-tool-icon" id="book-sound-btn" aria-pressed="true" title="开关翻页音效">
+      <svg id="book-sound-ico-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3zM16 8.5a4.5 4.5 0 0 1 0 7M19 6a8 8 0 0 1 0 12"/>
+      </svg>
+      <svg id="book-sound-ico-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+        <path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/>
+      </svg>
+    </button>
+    <button type="button" class="book-tool-pill" id="book-toc-btn" aria-expanded="false" aria-controls="book-toc-popover">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m2.5 5 6-2.4 7 2.7 6-2.3v15l-6 2.6-7-2.9-6 2.5zM8.5 2.8v15m7-12.4v15"/>
+      </svg>
+      <span id="book-toc-label">目录</span>
+    </button>
+    <button type="button" class="book-tool-pill" id="book-lang-btn" title="切换中英文">EN</button>
+  </nav>
+
+  <!-- Compact Table of Contents Card -->
+  <aside class="book-toc-popover" id="book-toc-popover" hidden aria-label="章节目录">
+    <div class="book-toc-head">
+      <span id="book-toc-heading">目录 · CONTENTS</span>
+      <button type="button" class="book-toc-close" id="book-toc-close" aria-label="关闭目录">✕</button>
+    </div>
+    <ol class="book-toc-list">
+      <li><button type="button" data-book-page="0"><b>01</b><span data-toc-label="0">Home</span></button></li>
+      <li><button type="button" data-book-page="1"><b>02</b><span data-toc-label="1">About Me</span></button></li>
+      <li><button type="button" data-book-page="2"><b>03</b><span data-toc-label="2">Research</span></button></li>
+      <li><button type="button" data-book-page="3"><b>04</b><span data-toc-label="3">Notes</span></button></li>
+      <li><button type="button" data-book-page="4"><b>05</b><span data-toc-label="4">Contact</span></button></li>
+    </ol>
+  </aside>
+
+  <!-- Bottom-Left Narration + Read This Page -->
+  <section class="book-caption" aria-label="当前页摘要">
+    <div class="book-caption-tag">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 21l10-10M7 17Q4 9 16 3q5-2 5 2 0 8-11 12zm4-5h5"/>
+      </svg>
+      <span id="book-caption-kicker">HOME</span>
+    </div>
+    <p class="book-caption-text" id="book-caption-text">我是刘磊，主要做光谱重建和深度展开。</p>
+    <button type="button" class="book-read-btn" id="book-read-btn">
+      <span id="book-read-label">阅读本页</span>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2.5 5.5c3.5-1 6.6-.5 9.5 2 2.9-2.5 6-3 9.5-2v13c-3.7-1.1-7-.3-9.5 1.6-2.5-1.9-5.8-2.7-9.5-1.6zM12 7.5v12"/>
+      </svg>
+    </button>
+  </section>
+
+  <!-- Bottom-Right Page-Turn Transport -->
+  <aside class="book-pager-box" aria-label="翻页控制">
+    <div class="book-pager-top">
+      <span class="book-pager-desc" id="book-pager-desc">滑动翻页 · 拖拽桌面转动</span>
+      <span class="book-pager-num" id="book-pager-num">01 / 05</span>
+    </div>
+    <div class="book-pager-row">
+      <button type="button" class="book-arrow-btn" id="book-prev-btn" aria-label="上一页" disabled>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg>
+      </button>
+      <div class="book-slider-wrap">
+        <div class="book-slider-ticks" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
         </div>
-        <button type="button" class="world-modal-close" id="world-modal-close" aria-label="关闭面板">✕</button>
+        <input type="range" id="book-page-slider" min="0" max="4" step="0.01" value="0" aria-label="缓慢翻页">
+      </div>
+      <button type="button" class="book-arrow-btn" id="book-next-btn" aria-label="下一页">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Per-Page Pop-Out Artifacts: Home Card / About Dossier / Research & Notes Diary / Contact Letter -->
+  <div class="book-reader-backdrop" id="book-reader-backdrop" data-mode="home" aria-hidden="true">
+
+    <!-- 01: HOME (Compact Intro Card) -->
+    <aside class="book-reader-card book-artifact" data-artifact="home" role="dialog" aria-modal="false" aria-labelledby="book-reader-title">
+      <button type="button" class="book-reader-close" data-overlay-close aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg>
+      </button>
+      <div class="book-reader-kicker" id="book-reader-kicker">HOME</div>
+      <h2 class="book-reader-title" id="book-reader-title">Home</h2>
+      <div class="book-reader-body">
+        <p class="page-prose" data-book-zh="我是刘磊，主要做光谱重建和深度展开。翻到对应书页再点击物件，可打开该页的卷宗、日记本或信纸。" data-book-en="I’m Lei Liu. I work on spectral reconstruction and deep unfolding. Turn to a page and tap its object to open its dossier, diary, or letter.">我是刘磊，主要做光谱重建和深度展开。翻到对应书页再点击物件，可打开该页的卷宗、日记本或信纸。</p>
+        <div class="page-actions">
+          <a class="page-btn is-gold" href="https://github.com/liu-lei98" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="page-btn" href="https://orcid.org/0000-0001-9271-3304" target="_blank" rel="noopener">ORCID ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 02: ABOUT ME (Archival Manila Dossier Folder / 卷宗) -->
+    <article class="dossier-folder book-artifact book-artifact-dossier" data-artifact="about" role="dialog" aria-modal="true" aria-label="About Me Dossier" hidden>
+      <div class="dossier-tab" aria-hidden="true"><span>FILE 01 · ABOUT ME</span></div>
+      <button type="button" class="overlay-close-btn" data-overlay-close aria-label="关闭卷宗">×</button>
+      <div class="dossier-sheet">
+        <div class="dossier-clip" aria-hidden="true"></div>
+
+        <header class="dossier-head">
+          <div class="dossier-id">
+            <div class="diary-monogram" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="30" height="30" fill="none" stroke="#24303e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="18" cy="20" rx="5.5" ry="12"/>
+                <path d="M23.5 16 34 11M23.5 20 35 20M23.5 24 34 29" stroke="#9e5a3b"/>
+                <path d="M6 20h6.5" stroke="#53687e"/>
+              </svg>
+            </div>
+            <div>
+              <p class="diary-kicker">DOSSIER · 01</p>
+              <h2 class="diary-h1" style="margin-bottom:0;">About Me</h2>
+            </div>
+          </div>
+          <div class="dossier-stamp-wrap" aria-hidden="true">
+            <div class="diary-stamp dossier-stamp"><b>Lei Liu</b></div>
+          </div>
+        </header>
+
+        <hr class="diary-rule">
+
+        <div class="dossier-grid">
+          <section>
+            <p class="diary-kicker" data-book-zh="个人简介" data-book-en="PROFILE">个人简介</p>
+            <p class="diary-lead" data-book-zh="我是刘磊，研究方向为光谱重建与深度展开，平时也顺手记一些笔记和照片。" data-book-en="I’m Lei Liu. I work on spectral reconstruction and deep unfolding, and keep short notes and photos on the side.">我是刘磊，研究方向为光谱重建与深度展开，平时也顺手记一些笔记和照片。</p>
+
+            <dl class="diary-facts dossier-facts">
+              <dt>Name</dt>
+              <dd>Lei Liu · 刘磊</dd>
+              <dt>ORCID</dt>
+              <dd><a href="https://orcid.org/0000-0001-9271-3304" target="_blank" rel="noopener">0000-0001-9271-3304 ↗</a></dd>
+              <dt>Email</dt>
+              <dd><a href="mailto:liu_lei_98@163.com">liu_lei_98@163.com</a></dd>
+              <dt>Tools</dt>
+              <dd>Python · PyTorch · MATLAB · LaTeX · Docker</dd>
+            </dl>
+
+            <div class="diary-btn-row">
+              <a class="diary-btn is-primary" href="https://orcid.org/0000-0001-9271-3304" target="_blank" rel="noopener">ORCID ↗</a>
+              <a class="diary-btn" href="https://github.com/liu-lei98" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </section>
+
+          <section>
+            <p class="diary-kicker" data-book-zh="研究方向" data-book-en="RESEARCH">研究方向</p>
+            <div class="diary-pillar-list">
+              <div class="diary-pillar">
+                <strong>Spectral Reconstruction</strong>
+                <p data-book-zh="从单次编码观测中恢复多通道光谱数据。" data-book-en="Recover multi-channel spectra from a single coded measurement.">从单次编码观测中恢复多通道光谱数据。</p>
+              </div>
+              <div class="diary-pillar">
+                <strong>Deep Unfolding</strong>
+                <p data-book-zh="将迭代优化步骤展开为端到端网络。" data-book-en="Unfold iterative optimization into a neural network.">将迭代优化步骤展开为端到端网络。</p>
+              </div>
+            </div>
+
+            <p class="diary-kicker" style="margin-top:16px;" data-book-zh="常用工具" data-book-en="TOOLKIT">常用工具</p>
+            <code class="diary-signal">Python · PyTorch · MATLAB · LaTeX · Docker</code>
+          </section>
+        </div>
+
+        <div class="dossier-foot">
+          <span>LEI LIU · FILE 01</span>
+          <span>
+            <a href="https://orcid.org/0000-0001-9271-3304" target="_blank" rel="noopener">ORCID</a> ·
+            <a href="https://ieeexplore.ieee.org/author/37085473839" target="_blank" rel="noopener">IEEE</a> ·
+            <a href="https://space.bilibili.com/3213366" target="_blank" rel="noopener">Bilibili</a>
+          </span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 03: RESEARCH / PUBLICATIONS (Open Leather Diary / 日记本) -->
+    <div class="diary-book-wrap book-artifact book-artifact-diary" data-artifact="research" role="dialog" aria-modal="true" aria-label="Research Diary" hidden>
+      <button type="button" class="overlay-close-btn is-on-diary" data-overlay-close aria-label="关闭日记本">×</button>
+      <div class="diary-cover">
+        <div class="diary-ribbon" aria-hidden="true"></div>
+        <div class="diary-paper-block">
+          <div class="diary-spine" aria-hidden="true"></div>
+          <div class="diary-spread">
+            <section class="diary-page diary-page-left" aria-label="Research Overview">
+              <div class="diary-page-inner">
+                <p class="diary-kicker">01</p>
+                <h2 class="diary-h1">Research</h2>
+                <p class="diary-lead" data-book-zh="研究方向是光谱重建和深度展开。右页列出近期发表的论文，可直接打开原文或复制 BibTeX。" data-book-en="I work on spectral reconstruction and deep unfolding. Recent papers are on the facing page, with DOI links and BibTeX.">研究方向是光谱重建和深度展开。右页列出近期发表的论文，可直接打开原文或复制 BibTeX。</p>
+
+                <div class="diary-pillar-list">
+                  <div class="diary-pillar">
+                    <strong>Spectral Reconstruction</strong>
+                    <p data-book-zh="从单次编码观测中恢复多通道光谱数据。" data-book-en="Recover multi-channel spectra from a single coded measurement.">从单次编码观测中恢复多通道光谱数据。</p>
+                  </div>
+                  <div class="diary-pillar">
+                    <strong>Deep Unfolding</strong>
+                    <p data-book-zh="将迭代优化步骤展开为端到端网络结构。" data-book-en="Unfold iterative optimization steps into an end-to-end network.">将迭代优化步骤展开为端到端网络结构。</p>
+                  </div>
+                </div>
+
+                <code class="diary-signal">Python · PyTorch · MATLAB · LaTeX · Docker</code>
+
+                <div class="diary-btn-row">
+                  <a class="diary-btn is-primary" href="https://orcid.org/0000-0001-9271-3304" target="_blank" rel="noopener">ORCID ↗</a>
+                  <a class="diary-btn" href="https://ieeexplore.ieee.org/author/37085473839" target="_blank" rel="noopener">IEEE Xplore ↗</a>
+                  <a class="diary-btn" href="https://github.com/liu-lei98" target="_blank" rel="noopener">GitHub ↗</a>
+                </div>
+              </div>
+              <div class="diary-folio-foot">
+                <span class="diary-folio-num">01</span>
+                <span class="diary-folio-mark">LEI LIU</span>
+              </div>
+            </section>
+
+            <section class="diary-page diary-page-right" aria-label="Publications">
+              <div class="diary-page-inner">
+                <p class="diary-kicker">02</p>
+                <h3 class="diary-h2">Publications</h3>
+
+                <div class="diary-paper-list">
+                  <article class="diary-paper-item">
+                    <div class="diary-paper-meta">
+                      <span>Pattern Recognition · 2026</span>
+                      <span data-overlay-doi="10.1016/j.patcog.2026.113058">CITED 3</span>
+                    </div>
+                    <h4 class="diary-paper-title">
+                      <a href="https://doi.org/10.1016/j.patcog.2026.113058" target="_blank" rel="noopener">Degradation learning adaptive deep unfolding network for spectral compressive imaging</a>
+                    </h4>
+                    <p class="diary-paper-authors">Lei Liu, Ping Xu, Xin Yuan, Chen Xu, Haifeng Zheng</p>
+                    <div class="diary-paper-acts">
+                      <a class="diary-btn is-sm is-primary" href="https://doi.org/10.1016/j.patcog.2026.113058" target="_blank" rel="noopener">DOI ↗</a>
+                      <button type="button" class="diary-btn is-sm" data-overlay-copy="@article{liu2026degradation, title={Degradation learning adaptive deep unfolding network for spectral compressive imaging}, author={Lei Liu and Ping Xu and Xin Yuan and Chen Xu and Haifeng Zheng}, journal={Pattern Recognition}, year={2026}, doi={10.1016/j.patcog.2026.113058}}" data-book-zh="复制 BibTeX" data-book-en="Copy BibTeX">复制 BibTeX</button>
+                    </div>
+                  </article>
+
+                  <article class="diary-paper-item">
+                    <div class="diary-paper-meta">
+                      <span>IEEE TMM · 2024</span>
+                      <span data-overlay-doi="10.1109/TMM.2023.3304450">CITED 21</span>
+                    </div>
+                    <h4 class="diary-paper-title">
+                      <a href="https://doi.org/10.1109/TMM.2023.3304450" target="_blank" rel="noopener">Degradation-Aware Dynamic Fourier-Based Network for Spectral Compressive Imaging</a>
+                    </h4>
+                    <p class="diary-paper-authors">Lei Liu, et al.</p>
+                    <div class="diary-paper-acts">
+                      <a class="diary-btn is-sm is-primary" href="https://doi.org/10.1109/TMM.2023.3304450" target="_blank" rel="noopener">DOI ↗</a>
+                      <button type="button" class="diary-btn is-sm" data-overlay-copy="@article{liu2024degradation, title={Degradation-Aware Dynamic Fourier-Based Network for Spectral Compressive Imaging}, author={Lei Liu and others}, journal={IEEE Transactions on Multimedia}, year={2024}, doi={10.1109/TMM.2023.3304450}}" data-book-zh="复制 BibTeX" data-book-en="Copy BibTeX">复制 BibTeX</button>
+                    </div>
+                  </article>
+
+                  <article class="diary-paper-item">
+                    <div class="diary-paper-meta">
+                      <span>IEEE TGRS · 2023</span>
+                      <span data-overlay-doi="10.1109/TGRS.2023.3257125">CITED 9</span>
+                    </div>
+                    <h4 class="diary-paper-title">
+                      <a href="https://doi.org/10.1109/TGRS.2023.3257125" target="_blank" rel="noopener">A Refinement Boosted and Attention Guided Deep FISTA Reconstruction Framework for Compressive Spectral Imaging</a>
+                    </h4>
+                    <p class="diary-paper-authors">Lei Liu, et al.</p>
+                    <div class="diary-paper-acts">
+                      <a class="diary-btn is-sm is-primary" href="https://doi.org/10.1109/TGRS.2023.3257125" target="_blank" rel="noopener">DOI ↗</a>
+                      <button type="button" class="diary-btn is-sm" data-overlay-copy="@article{liu2023refinement, title={A Refinement Boosted and Attention Guided Deep FISTA Reconstruction Framework for Compressive Spectral Imaging}, author={Lei Liu and others}, journal={IEEE Transactions on Geoscience and Remote Sensing}, year={2023}, doi={10.1109/TGRS.2023.3257125}}" data-book-zh="复制 BibTeX" data-book-en="Copy BibTeX">复制 BibTeX</button>
+                    </div>
+                  </article>
+                </div>
+              </div>
+              <div class="diary-folio-foot">
+                <span class="diary-folio-mark">LEI LIU</span>
+                <span class="diary-folio-num">02</span>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04: NOTES (Open Leather Diary / 日记本) -->
+    <div class="diary-book-wrap book-artifact book-artifact-diary" data-artifact="gallery" role="dialog" aria-modal="true" aria-label="Notes Diary" hidden>
+      <button type="button" class="overlay-close-btn is-on-diary" data-overlay-close aria-label="关闭日记本">×</button>
+      <div class="diary-cover">
+        <div class="diary-ribbon" aria-hidden="true"></div>
+        <div class="diary-paper-block">
+          <div class="diary-spine" aria-hidden="true"></div>
+          <div class="diary-spread">
+            <section class="diary-page diary-page-left" aria-label="Notes Overview">
+              <div class="diary-page-inner">
+                <p class="diary-kicker">01</p>
+                <h2 class="diary-h1">Notes</h2>
+                <p class="diary-lead" data-book-zh="平时拍的照片和短记。点击右页任意一篇，可翻开该篇的完整手账日记。" data-book-en="Photos and short notes. Pick any entry on the facing page to open its full diary spread.">平时拍的照片和短记。点击右页任意一篇，可翻开该篇的完整手账日记。</p>
+
+                {% assign featured_post = posts | first %}
+                {% if featured_post %}
+                <figure class="diary-cover-photo" style="margin-top:16px;">
+                  {% if featured_post.optimized_image %}
+                    <img src="{{ featured_post.optimized_image | prepend: site.baseurl }}" alt="{{ featured_post.title }}">
+                  {% elsif featured_post.image %}
+                    <img src="{{ featured_post.image | prepend: site.baseurl }}" alt="{{ featured_post.title }}">
+                  {% else %}
+                    <img src="{{ '/assets/img/off.jpg' | prepend: site.baseurl }}" alt="{{ featured_post.title }}">
+                  {% endif %}
+                </figure>
+                {% endif %}
+
+                <div class="diary-btn-row" style="margin-top:18px;">
+                  <a class="diary-btn is-primary" href="https://space.bilibili.com/3213366" target="_blank" rel="noopener">Bilibili ↗</a>
+                </div>
+              </div>
+              <div class="diary-folio-foot">
+                <span class="diary-folio-num">01</span>
+                <span class="diary-folio-mark">LEI LIU</span>
+              </div>
+            </section>
+
+            <section class="diary-page diary-page-right" aria-label="Notes Entries">
+              <div class="diary-page-inner">
+                <p class="diary-kicker">02</p>
+                <h3 class="diary-h2" data-book-zh="全部随笔" data-book-en="Entries">全部随笔</h3>
+
+                <div class="diary-post-links">
+                  {% for post in posts %}
+                  <a class="diary-post-link" href="{{ post.url | prepend: site.baseurl }}">
+                    <span class="notes-thumb">
+                      {% if post.optimized_image %}
+                        <img src="{{ post.optimized_image | prepend: site.baseurl }}" alt="{{ post.title }}">
+                      {% elsif post.image %}
+                        <img src="{{ post.image | prepend: site.baseurl }}" alt="{{ post.title }}">
+                      {% else %}
+                        <img src="{{ '/assets/img/off.jpg' | prepend: site.baseurl }}" alt="{{ post.title }}">
+                      {% endif %}
+                    </span>
+                    <div>
+                      <strong>{{ post.title }}</strong>
+                      <small>{{ post.date | date: "%Y · %m · %d" }}</small>
+                    </div>
+                  </a>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="diary-folio-foot">
+                <span class="diary-folio-mark">LEI LIU</span>
+                <span class="diary-folio-num">02</span>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05: CONTACT (Unfolded Letter Paper / 信纸) -->
+    <article class="letter-sheet book-artifact book-artifact-letter" data-artifact="contact" role="dialog" aria-modal="true" aria-label="Contact Letter" hidden>
+      <div class="letter-crease letter-crease-1" aria-hidden="true"></div>
+      <div class="letter-crease letter-crease-2" aria-hidden="true"></div>
+      <button type="button" class="overlay-close-btn" data-overlay-close aria-label="关闭信纸">×</button>
+
+      <header class="letter-head">
+        <div>
+          <p class="diary-kicker">LETTER · CONTACT</p>
+          <h2 class="diary-h1" style="margin-bottom:4px;">Contact</h2>
+          <p class="diary-lead" style="margin-bottom:0;" data-book-zh="合作或提问可以直接发邮件，或者在下面留一句话。" data-book-en="Email me directly or leave a note below.">合作或提问可以直接发邮件，或者在下面留一句话。</p>
+        </div>
+        <div class="letter-stamp" aria-hidden="true">
+          <span>AIR MAIL</span>
+          <b>POST</b>
+          <small>LEI LIU</small>
+        </div>
       </header>
 
-      <div class="world-modal-body">
-        <!-- PANEL 1: HOME (Welcome Stele) -->
-        <section class="world-modal-panel" data-panel="home" hidden>
-          <div class="modal-welcome-box">
-            <h3 class="title" data-i18n="hero.hello">你好，我是 Lei Liu!</h3>
-            <p class="hero-kicker" data-i18n="hero.kicker">Computational Imaging Researcher · 计算成像研究者</p>
-            <p class="description" data-i18n="hero.line0">专注计算成像、光谱重建与深度学习。探索光学感知的边界。</p>
-            <p class="description" data-i18n="hero.line1">近期发表见 Pattern Recognition (2026)、IEEE TMM (2024) 与 IEEE TGRS (2023)。</p>
-            <div class="modal-quick-actions">
-              <button type="button" class="px-btn" data-warp-zone="about" data-i18n="menu.about">关于</button>
-              <button type="button" class="px-btn" data-warp-zone="research" data-i18n="hero.papers">学术发表 →</button>
-              <button type="button" class="px-btn px-btn-alt" data-warp-zone="gallery" data-i18n="menu.notes">日常随笔</button>
-              <button type="button" class="px-btn px-btn-alt" data-warp-zone="contact" data-i18n="menu.contact">联系交流</button>
-            </div>
-            <div class="pixel-badge-row" aria-label="学术与社交链接">
-              <a class="px-chip" href="https://github.com/liu-lei98" target="_blank" rel="noopener">GitHub</a>
-              <a class="px-chip" href="https://orcid.org/0000-0001-9271-3304" target="_blank" rel="noopener">ORCID</a>
-              <a class="px-chip" href="https://ieeexplore.ieee.org/author/37085473839" target="_blank" rel="noopener">IEEE</a>
-              <a class="px-chip" href="https://space.bilibili.com/3213366" target="_blank" rel="noopener">Bilibili</a>
-              <a class="px-chip" href="mailto:liu_lei_98@163.com">Email</a>
-            </div>
-          </div>
-        </section>
-
-        <!-- PANEL 2: ABOUT (Scholar Profile + Tech Stack + Interests) -->
-        <section class="world-modal-panel" data-panel="about" hidden>
-          {% include academic-profile.html %}
-        </section>
-
-        <!-- PANEL 3: RESEARCH (ORCID Publications + OpenAlex Citations + BibTeX) -->
-        <section class="world-modal-panel" data-panel="research" hidden>
-          {% include academic-papers.html %}
-        </section>
-
-        <!-- PANEL 4: NOTES & GALLERY (Codex Cards) -->
-        <section class="world-modal-panel" data-panel="gallery" hidden>
-          <section id="grid" class="codex-grid modal-codex-grid" aria-label="随笔列表">
-            {% for post in posts limit: 6 %}
-              <article class="codex-card box-item shown">
-                <a class="codex-thumb" href="{{ post.url | prepend: site.baseurl }}">
-                  {% if post.optimized_image %}
-                    <img src="{{ post.optimized_image | prepend: site.baseurl }}" loading="lazy" alt="{{ post.title }}">
-                  {% elsif post.image %}
-                    <img src="{{ post.image | prepend: site.baseurl }}" loading="lazy" alt="{{ post.title }}">
-                  {% else %}
-                    <img src="{{ '/assets/img/off.jpg' | prepend: site.baseurl }}" loading="lazy" alt="{{ post.title }}">
-                  {% endif %}
-                </a>
-                <div class="codex-info">
-                  <div class="codex-meta-row">
-                    {% if post.category %}
-                      <span class="codex-cat-pill">{{ post.category }}</span>
-                    {% endif %}
-                    <time datetime="{{ post.date | date_to_xmlschema }}" class="date">
-                      {% include date.html date=post.date %}
-                    </time>
-                  </div>
-                  <a class="post-link" href="{{ post.url | prepend: site.baseurl }}">
-                    <h3 class="post-title">{{ post.title }}</h3>
-                  </a>
-                  <p class="description">{{ post.description }}</p>
-                  <div class="codex-footer-row">
-                    <div class="tags">
-                      {% for tag in post.tags %}
-                        {% if tag != "" %}
-                          <a href="{{ site.baseurl}}/tags/#{{tag | slugify }}">#{{ tag }}</a>
-                        {% endif %}
-                      {% endfor %}
-                    </div>
-                    <a class="view-more-link" href="{{ post.url | prepend: site.baseurl }}" data-i18n="codex.read">阅读全文 →</a>
-                  </div>
-                </div>
-              </article>
-            {% endfor %}
-
-            <article class="codex-card codex-card-channel">
-              <div class="codex-thumb codex-thumb-pixel" aria-hidden="true">
-                <svg viewBox="0 0 32 32" shape-rendering="crispEdges">
-                  <rect x="2" y="2" width="28" height="28" fill="#cfe8ff"/>
-                  <rect x="6" y="9" width="20" height="15" fill="#3b70c4"/>
-                  <rect x="8" y="11" width="16" height="11" fill="#eef7ff"/>
-                  <rect x="11" y="14" width="2" height="3" fill="#232c4d"/>
-                  <rect x="19" y="14" width="2" height="3" fill="#232c4d"/>
-                  <rect x="14" y="18" width="4" height="1" fill="#ff5d73"/>
-                  <rect x="11" y="5" width="3" height="4" fill="#232c4d"/>
-                  <rect x="18" y="5" width="3" height="4" fill="#232c4d"/>
-                </svg>
-              </div>
-              <div class="codex-info">
-                <div class="codex-meta-row">
-                  <span class="codex-cat-pill">channel</span>
-                  <span class="date">UID · 3213366</span>
-                </div>
-                <h3 class="post-title" data-i18n="guild.tag">频道 · Bilibili 与 GitHub</h3>
-                <p class="description" data-i18n="guild.line">记录科研之外的日常与映像 · Practice Makes Perfect</p>
-                <div class="codex-footer-row">
-                  <div class="tags">
-                    <a href="https://github.com/liu-lei98" target="_blank" rel="noopener">#GitHub</a>
-                    <a href="{{ site.baseurl }}/about/" data-i18n="save.about">完整档案</a>
-                  </div>
-                  <a class="view-more-link" href="https://space.bilibili.com/3213366" target="_blank" rel="noopener" data-i18n="guild.bili">Bilibili 频道 →</a>
-                </div>
-              </div>
-            </article>
-          </section>
-        </section>
-
-        <!-- PANEL 5: CONTACT (Campfire Terrace) -->
-        <section class="world-modal-panel" data-panel="contact" hidden>
-          <div class="connect-parchment-panel modal-connect-panel">
-            <div class="connect-icon-grid" aria-label="联系方式与学术主页">
-              <a class="connect-tile" href="https://github.com/liu-lei98" target="_blank" rel="noopener">
-                <span class="connect-ico-box">
-                  <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-                    <rect x="3" y="2" width="2" height="2" fill="#232c4d"/>
-                    <rect x="11" y="2" width="2" height="2" fill="#232c4d"/>
-                    <rect x="2" y="4" width="12" height="7" fill="#232c4d"/>
-                    <rect x="4" y="6" width="8" height="4" fill="#f5e6c8"/>
-                    <rect x="5" y="7" width="2" height="2" fill="#232c4d"/>
-                    <rect x="9" y="7" width="2" height="2" fill="#232c4d"/>
-                    <rect x="5" y="11" width="6" height="3" fill="#232c4d"/>
-                  </svg>
-                </span>
-                <strong>GitHub</strong>
-                <small>@liu-lei98</small>
-              </a>
-
-              <a class="connect-tile" href="mailto:liu_lei_98@163.com">
-                <span class="connect-ico-box">
-                  <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-                    <rect x="1" y="3" width="14" height="10" fill="#d9a84e"/>
-                    <rect x="2" y="4" width="12" height="8" fill="#fff6e0"/>
-                    <polygon points="2,4 8,9 14,4" fill="#e6cfa3"/>
-                    <rect x="7" y="7" width="2" height="2" fill="#e23b4a"/>
-                  </svg>
-                </span>
-                <strong>Email</strong>
-                <small>liu_lei_98@163.com</small>
-              </a>
-
-              <a class="connect-tile" href="https://orcid.org/0000-0001-9271-3304" target="_blank" rel="noopener">
-                <span class="connect-ico-box">
-                  <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-                    <rect x="2" y="2" width="12" height="12" fill="#76b82a"/>
-                    <rect x="3" y="3" width="10" height="10" fill="#8fd142"/>
-                    <rect x="5" y="5" width="1" height="1" fill="#ffffff"/>
-                    <rect x="5" y="7" width="1" height="5" fill="#ffffff"/>
-                    <rect x="7" y="5" width="4" height="7" fill="#ffffff"/>
-                    <rect x="8" y="6" width="2" height="5" fill="#8fd142"/>
-                  </svg>
-                </span>
-                <strong>ORCID</strong>
-                <small>0001-9271-3304</small>
-              </a>
-
-              <a class="connect-tile" href="https://ieeexplore.ieee.org/author/37085473839" target="_blank" rel="noopener">
-                <span class="connect-ico-box">
-                  <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-                    <polygon points="8,1 15,8 8,15 1,8" fill="#00629b"/>
-                    <polygon points="8,3 13,8 8,13 3,8" fill="#4ec9ff"/>
-                    <rect x="7" y="5" width="2" height="6" fill="#ffffff"/>
-                    <rect x="5" y="7" width="6" height="2" fill="#ffffff"/>
-                  </svg>
-                </span>
-                <strong>IEEE</strong>
-                <small>Author Profile</small>
-              </a>
-
-              <a class="connect-tile" href="https://space.bilibili.com/3213366" target="_blank" rel="noopener">
-                <span class="connect-ico-box">
-                  <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-                    <rect x="4" y="2" width="2" height="2" fill="#00a1d6"/>
-                    <rect x="10" y="2" width="2" height="2" fill="#00a1d6"/>
-                    <rect x="2" y="4" width="12" height="9" fill="#00a1d6"/>
-                    <rect x="3" y="5" width="10" height="7" fill="#ffffff"/>
-                    <rect x="5" y="7" width="2" height="2" fill="#232c4d"/>
-                    <rect x="9" y="7" width="2" height="2" fill="#232c4d"/>
-                  </svg>
-                </span>
-                <strong>Bilibili</strong>
-                <small>UID: 3213366</small>
-              </a>
-            </div>
-
-            <div class="connect-footer-bar">
-              <span class="connect-motto" data-i18n="save.motto">Practice Makes Perfect · 持续学习 · 每天成长</span>
-              <div class="connect-footer-actions">
-                <a class="px-btn" href="{{ site.baseurl }}/contact/" data-i18n="connect.board">✉ 在线留言板</a>
-                <a class="px-btn px-btn-alt" href="{{ site.baseurl }}/about/" data-i18n="save.about">完整档案</a>
-              </div>
-            </div>
-          </div>
-        </section>
+      <div class="letter-addr-bar">
+        <div class="letter-addr-left">
+          <span class="letter-addr-label">TO</span>
+          <code class="letter-email-code">liu_lei_98@163.com</code>
+        </div>
+        <div class="letter-addr-acts">
+          <a class="diary-btn is-sm is-primary" href="mailto:liu_lei_98@163.com" data-book-zh="发邮件 ↗" data-book-en="Email ↗">发邮件 ↗</a>
+          <button type="button" class="diary-btn is-sm" data-overlay-copy="liu_lei_98@163.com" data-book-zh="复制邮箱" data-book-en="Copy">复制邮箱</button>
+        </div>
       </div>
-    </div>
+
+      <form class="diary-form letter-form" id="overlay-contact-form" action="https://formspree.io/f/{{ site.formspree_form_id }}" method="POST">
+        <fieldset>
+          <div class="letter-row-2">
+            <div>
+              <label for="ov-name">Name</label>
+              <input id="ov-name" type="text" name="name" placeholder="Your name" required>
+            </div>
+            <div>
+              <label for="ov-email">Email</label>
+              <input id="ov-email" type="email" name="email" placeholder="Your email" required>
+            </div>
+          </div>
+
+          <div>
+            <label for="ov-message">Message</label>
+            <textarea id="ov-message" name="message" placeholder="Write your message here..." required></textarea>
+          </div>
+
+          <div class="letter-foot">
+            <span class="letter-links">
+              <a href="https://github.com/liu-lei98" target="_blank" rel="noopener">GitHub</a> ·
+              <a href="https://orcid.org/0000-0001-9271-3304" target="_blank" rel="noopener">ORCID</a> ·
+              <a href="https://ieeexplore.ieee.org/author/37085473839" target="_blank" rel="noopener">IEEE</a> ·
+              <a href="https://space.bilibili.com/3213366" target="_blank" rel="noopener">Bilibili</a>
+            </span>
+            <div class="letter-submit-acts">
+              <button type="submit" class="diary-btn is-seal" data-book-zh="寄出信件" data-book-en="Send Letter">寄出信件</button>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+    </article>
+
   </div>
 </main>

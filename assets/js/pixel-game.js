@@ -254,6 +254,9 @@
     if (window.SPECTRAL_WORLD && typeof window.SPECTRAL_WORLD.refreshLang === "function") {
       window.SPECTRAL_WORLD.refreshLang();
     }
+    if (window.POPUP_BOOK && typeof window.POPUP_BOOK.refreshLang === "function") {
+      window.POPUP_BOOK.refreshLang();
+    }
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
   }
 
@@ -1160,7 +1163,7 @@
       var href = a.getAttribute("href");
       if (!href || href.charAt(0) === "#" || href.indexOf("mailto:") === 0 || href.indexOf("javascript:") === 0) return;
       if (a.target === "_blank" || a.hasAttribute("download")) return;
-      if ((pager || window.SPECTRAL_WORLD) && a.hasAttribute("data-go-stage")) return;
+      if ((pager || window.SPECTRAL_WORLD || window.POPUP_BOOK) && a.hasAttribute("data-go-stage")) return;
       try {
         var url = new URL(a.href, window.location.href);
         if (url.origin !== window.location.origin) return;

@@ -1,143 +1,75 @@
 <!DOCTYPE html>
 <html lang="{{ site.language }}" class="no-js">
     {% include head.html %}
-    <body class="has-push-menu">
+    <body class="has-push-menu is-diary-page">
         {% include minutes-to-read.html %}
         {% include svg-icons.html %}
-        {% include header.html %}
-        <div class="secondary-world-bg" aria-hidden="true">
-            {% include pixel-world-scene.html scene="gallery" %}
+
+        {% include diary-chrome.html active_tab='post' back_hash='#world-quests' kicker_zh='Notes' kicker_en='Notes' %}
+
+        <!-- Hidden Source Container: Auto-Paginated into Facing Diary Spreads by diary-book.js -->
+        <div class="diary-source" id="diary-post-source" aria-hidden="true">
+            <div id="diary-post-cover-sheet">
+                <div class="diary-date-stamp">
+                    {% if page.date %}{{ page.date | date: "%Y · %m · %d" }}{% endif %}
+                    {% if page.category %} · {{ page.category | upcase }}{% endif %}
+                </div>
+                <h1 class="diary-h1">{{ page.title }}</h1>
+                {% if page.subtitle %}
+                    <p class="diary-lead">{{ page.subtitle }}</p>
+                {% endif %}
+                {% if page.description and page.description != page.subtitle %}
+                    <p class="diary-lead" style="font-size:13px;opacity:0.82;">{{ page.description }}</p>
+                {% endif %}
+                {% if page.image %}
+                    <figure class="diary-cover-photo">
+                        <img src="{{ page.image | prepend: site.baseurl }}" alt="{{ page.title }}">
+                    </figure>
+                {% endif %}
+                <p class="diary-kicker" style="margin-top:auto;padding-top:12px;">{{ minutesText }}</p>
+            </div>
+
+            <div class="diary-post-body-raw">
+                {{ content }}
+            </div>
+
+            <div id="diary-post-end-sheet">
+                <p class="diary-kicker">Notes</p>
+                <h2 class="diary-h2">{{ page.title }}</h2>
+                <div class="diary-post-links">
+                    {% assign other_posts = site.posts | where_exp:"post","post.is_generated != true" | where_exp:"post","post.path != page.path" %}
+                    {% for post in other_posts limit:3 %}
+                    <a class="diary-post-link" href="{{ post.url | prepend: site.baseurl }}">
+                        {% if post.optimized_image %}
+                            <img src="{{ post.optimized_image | prepend: site.baseurl }}" alt="{{ post.title }}">
+                        {% elsif post.image %}
+                            <img src="{{ post.image | prepend: site.baseurl }}" alt="{{ post.title }}">
+                        {% else %}
+                            <img src="{{ '/assets/img/off.jpg' | prepend: site.baseurl }}" alt="{{ post.title }}">
+                        {% endif %}
+                        <div>
+                            <strong>{{ post.title }}</strong>
+                            <small>{{ post.date | date: "%Y · %m · %d" }}</small>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+
+                <div class="diary-btn-row">
+                    <a class="diary-btn is-primary" href="{{ site.baseurl }}/#world-quests">Home</a>
+                    <a class="diary-btn" href="{{ site.baseurl }}/about/">About Me</a>
+                    <a class="diary-btn" href="{{ site.baseurl }}/contact/">Contact</a>
+                </div>
+            </div>
         </div>
 
-        <section class="post secondary-readable {% if site.two_columns_layout %}two-columns{% else %}one-column{% endif %}" id="top">
-            <article role="article" class="post-content quest-dialog">
-                <div class="pixel-window-bar quest-bar">
-                    <span><span data-i18n="quest.bar">随笔</span>{% if page.category %} · [{{ page.category | upcase }}]{% endif %}</span>
-                    <a class="quest-back-btn" href="{{ site.baseurl }}/#world-quests" data-i18n="quest.back">← 返回随笔</a>
-                </div>
-
-                <div class="quest-giver-strip">
-                    <div class="quest-giver-avatar">
-                        {% include pixel-sprite.html theme="lens" %}
-                        <span class="pixel-nameplate" data-i18n="npc.lens">记录者</span>
-                    </div>
-                    <div class="quest-giver-meta">
-                        <p class="post-info">
-                            {% if page.date %}
-                                <svg class="icon-calendar" id="date"><use xlink:href="#icon-calendar"></use></svg>
-                                <time class="date" datetime="{{ page.date | date_to_xmlschema }}">
-                                    {% include date.html date=page.date %}
-                                </time>
-                            {% endif %}
-                            <svg id="clock" class="icon-clock"><use xlink:href="#icon-clock"></use></svg>
-                            <span>{{ minutesText }}</span>
-                        </p>
-                        <h1 class="post-title">{{ page.title }}</h1>
-                        {% if page.subtitle %}
-                            <p class="post-subtitle">{{ page.subtitle }}</p>
-                        {% endif %}
-                        <div class="quest-reward-row">
-                            <span class="quest-status-pill" data-i18n="quest.status">任务进行中</span>
-                            <span class="quest-reward-pill" data-i18n="quest.reward">奖励 +2 金币 · 经验</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="quest-dialog-body">
-                    {% if page.image and paginator.activated == nil %}
-                        <img src="{{ page.image | prepend: site.baseurl }}" alt="Featured image" class="post-cover">
-                    {% endif %}
-
-                    {% include pagination-post.html progressBar=true %}
-
-                    {% include toc.html %}
-
-                    {{ content }}
-
-                    {% include pagination-post.html %}
-
-                    <div class="quest-action-bar">
-                        <a class="px-btn px-btn-alt" href="{{ site.baseurl }}/#world-quests" data-i18n="quest.back">← 返回随笔</a>
-                        <button type="button" class="px-btn quest-complete-btn" data-quest-complete data-coin-reward="2" data-i18n="quest.complete">✓ 完成阅读 (+2 金币)</button>
-                        <a class="px-btn px-btn-alt" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" data-i18n="quest.top">↑ 回到顶部</a>
-                    </div>
-                </div>
-            </article>
-
-            {% if site.two_columns_layout %}
-                <aside class="see-also quest-side-panel">
-                    <h2>SIDE QUESTS · {{ site.translations.text.see_also | default: "See also" }}</h2>
-                    <ul>
-                        {% assign next_posts = site.posts | where_exp:"post","post.is_generated != true" | where_exp:"post","post.path != page.path" %}
-                        {% assign shuffled_array = next_posts | shuffle %}
-                        {% for post in shuffled_array limit:3 %}
-                            <li>
-                                <a href="{{ post.url | prepend: site.baseurl }}">
-                                    {% if post.optimized_image %}
-                                        <img src="{{ post.optimized_image | prepend: site.baseurl }}" alt="{{ post.title }}">
-                                    {% elsif post.image %}
-                                        <img src="{{ post.image | prepend: site.baseurl }}" alt="{{ post.title }}">
-                                    {% else %}
-                                        <img src="{{ '/assets/img/off.jpg' | prepend: site.baseurl }}" alt="{{ post.title }}">
-                                    {% endif %}
-                                    <h3>{{ post.title }}</h3>
-                                </a>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </aside>
-            {% endif %}
-
-        </section>
-
-        <!-- Add time bar only for pages without pagination -->
-        {% if paginator.activated == nil and site.show_time_bar == true %}
-            {% include time-bar.html %}
-            {% include recommendation.html %}
-        {% endif %}
-
-        <!-- Show modal if the post is the last one -->
-        {% if paginator.is_last and site.show_modal_on_finish_post %}
-            {% include modal.html title="You made it!" subtitle="Why don't you try another?" %}
-        {% endif %}
-
-        <!-- Show modal before user leaves the page -->
-        {% if site.show_modal_on_exit %}
-            {% include modal.html title="Don't go yet!" subtitle="You may also like..." closed=true showOnExit=true %}
-        {% endif %}
-
-        {% include subscription.html %}
-        {% include share.html %}
-        {% include author.html %}
-        {% include comments.html %}
         {% include footer.html %}
 
-        {% assign author = site.authors | where: "name", post.author | first %}
-
-        {% assign author_urls = '' %}
-        {% if author.github_username %}
-            {% assign author_urls = author_urls | append: '"https://github.com/' | append: author.github_username | append: '",' %}
-        {% endif %}
-        {% if author.facebook_username %}
-            {% assign author_urls = author_urls | append: '"https://www.facebook.com/' | append: author.facebook_username | append: '",' %}
-        {% endif %}
-        {% if author.twitter_username %}
-            {% assign author_urls = author_urls | append: '"https://twitter.com/' | append: author.twitter_username | append: '",' %}
-        {% endif %}
-        {% if author.medium_username %}
-            {% assign author_urls = author_urls | append: '"https://medium.com/@' | append: author.medium_username | append: '",' %}
-        {% endif %}
-        {% if author.instagram_username %}
-            {% assign author_urls = author_urls | append: '"https://www.instagram.com/' | append: author.instagram_username | append: '",' %}
-        {% endif %}
-        {% if author.linkedin_username %}
-            {% assign author_urls = author_urls | append: '"https://www.linkedin.com/in/' | append: author.linkedin_username | append: '",' %}
-        {% endif %}
         {% if page.math %}
         <script>
             MathJax = {
                 tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']]
+                    inlineMath: [['$', '$'], ['\\(', '\\)']]
                 }
             };
         </script>
@@ -145,51 +77,5 @@
             src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
         </script>
         {% endif %}
-        <script type="application/ld+json">
-        {
-            "@context": "http://schema.org",
-            "@type": "BlogPosting",
-            "name": "{{ page.title }}",
-            "headline": "{{ page.subtitle }}",
-            "description": "{{ page.description }}",
-            "image": "{{ page.image }}",
-            "url": "{{ page.url | prepend: site.baseurl | prepend: site.url }}",
-            "articleBody": "{{ content | strip_html | xml_escape | textilize }}",
-            "wordcount": "{{ content | number_of_words }}",
-            "inLanguage": "{{ site.language }}",
-            "dateCreated": "{{ page.date | date: '%Y-%m-%d/' }}",
-            "datePublished": "{{ page.date | date: '%Y-%m-%d/' }}",
-            "dateModified": "{{ page.date | date: '%Y-%m-%d/' }}",
-            "author": {
-                "@type": "Person",
-                "name": "{{ author.display_name }}",
-                {% if author.photo %}
-                "image": "{{ author.photo }}",
-                {% else %}
-                "image": {{ "/assets/img/user.jpg" | prepend: site.baseurl | prepend: site.url }},
-                {% endif %}
-                "jobTitle": "{{ author.position }}",
-                "url": "{{ author.url | prepend: site.baseurl | prepend: site.url }}",
-                "sameAs": [
-                    {{ author_urls | split: "," | join: "," }}
-                ]
-            },
-            "publisher": {
-                "@type": "Organization",
-                "name": "{{ site.name }}",
-                "url": "{{ site.url }}{{site.baseurl}}/",
-                "logo": {
-                    "@type": "ImageObject",
-                    "url": "{{ site.url }}{{site.baseurl}}/assets/img/blog-image.png",
-                    "width": "600",
-                    "height": "315"
-                }
-            },
-            "mainEntityOfPage": "True",
-            "genre": "{{ page.category }}",
-            "articleSection": "{{ page.category }}",
-            "keywords": [{{ page.tags | join: '","' | append: '"' | prepend: '"' }}]
-        }
-        </script>
     </body>
 </html>

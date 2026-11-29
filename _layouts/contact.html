@@ -2,98 +2,98 @@
 layout: page
 ---
 
-{% if site.email or site.formspree_form_id %}
+<article class="letter-sheet" aria-label="Contact Letter">
+  <!-- Subtle horizontal fold creases (as if unfolded from an envelope) -->
+  <div class="letter-crease letter-crease-1" aria-hidden="true"></div>
+  <div class="letter-crease letter-crease-2" aria-hidden="true"></div>
 
-<div class="contact-board-wrap">
-  <div class="contact-npc-banner">
-    <div class="contact-npc-avatar">
-      {% include pixel-sprite.html theme="guide" %}
+  <!-- Letterhead + Vintage Postage Stamp -->
+  <header class="letter-head">
+    <div class="letter-to">
+      <p class="diary-kicker">LETTER · CONTACT</p>
+      <h1 class="diary-h1" style="margin:0 0 6px;">Contact</h1>
+      <p class="diary-lead" style="margin:0;" data-diary-zh="合作或提问可以直接发邮件，也可以在下面留言。" data-diary-en="Email me directly or leave a note below.">合作或提问可以直接发邮件，也可以在下面留言。</p>
     </div>
-    <div class="contact-npc-copy">
-      <h2 data-i18n="contact.boardTitle">{{ site.translations.contact.title | default: "联系" }}</h2>
-      <p data-i18n="contact.boardSub">欢迎讨论合作、论文，或者随便聊聊。也可以直接写信到 <a href="mailto:liu_lei_98@163.com">liu_lei_98@163.com</a>。</p>
+
+    <div class="letter-stamp" aria-hidden="true">
+      <span>AIR MAIL</span>
+      <b>POST</b>
+      <small>LEI LIU</small>
+    </div>
+  </header>
+
+  <div class="letter-addr-bar">
+    <div class="letter-addr-left">
+      <span class="letter-addr-label">TO</span>
+      <code class="letter-email-code">liu_lei_98@163.com</code>
+    </div>
+    <div class="letter-addr-acts">
+      <a class="diary-btn is-sm is-primary" href="mailto:liu_lei_98@163.com" data-diary-zh="发邮件 ↗" data-diary-en="Email ↗">发邮件 ↗</a>
+      <button type="button" class="diary-btn is-sm" data-diary-copy="liu_lei_98@163.com" data-diary-zh="复制邮箱" data-diary-en="Copy">复制邮箱</button>
     </div>
   </div>
 
-  <div id="form" class="contact-form">
+  {% if site.email or site.formspree_form_id %}
+  <div id="form" class="letter-form diary-form">
     <form accept-charset="UTF-8" method="POST" action="https://formspree.io/{% if site.formspree_form_id %}f/{{ site.formspree_form_id }}{% else %}{{ site.email }}{% endif %}" v-on:submit.prevent="validateBeforeSubmit" ref="contact">
       <fieldset>
         <input type="hidden" name="_subject" value="{{ site.translations.contact.subject | default: 'New contact!' }}" />
         <input type="hidden" name="_next" value="{{ site.url }}{{ site.sent_message_url }}" />
         <input type="hidden" name="_language" value="{{ site.language }}" />
 
-        <label class="px-field-label" data-i18n="contact.nameLabel">署名 · Your Name</label>
-        <input type="text" name="name" placeholder="{{ site.translations.contact.placeholders.name | default: 'Your name' }}" v-validate="'required'"
-               :class="{ 'has-error': errors.has('name') }">
-        <span v-if="errors.has('name')" v-cloak>${ errors.first('name') }</span>
+        <div class="letter-row-2">
+          <div>
+            <label for="diary-c-name" data-diary-zh="署名 · NAME" data-diary-en="NAME">署名 · NAME</label>
+            <input id="diary-c-name" type="text" name="name" placeholder="{{ site.translations.contact.placeholders.name | default: 'Your name' }}" v-validate="'required'" :class="{ 'has-error': errors.has('name') }">
+            <span class="diary-field-err" v-if="errors.has('name')" v-cloak>${ errors.first('name') }</span>
+          </div>
+          <div>
+            <label for="diary-c-email" data-diary-zh="邮箱 · EMAIL" data-diary-en="EMAIL">邮箱 · EMAIL</label>
+            <input id="diary-c-email" type="email" name="email" placeholder="{{ site.translations.contact.placeholders.email | default: 'Your email' }}" v-validate="'required|email'" :class="{ 'has-error': errors.has('email') }">
+            <span class="diary-field-err" v-if="errors.has('email')" v-cloak>${ errors.first('email') }</span>
+          </div>
+        </div>
 
-        <label class="px-field-label" data-i18n="contact.emailLabel">回信地址 · Your Email</label>
-        <input type="text" name="email" placeholder="{{ site.translations.contact.placeholders.email | default: 'Your email' }}" v-validate="'required|email'"
-               :class="{ 'has-error': errors.has('email') }">
-        <span v-if="errors.has('email')" v-cloak>${ errors.first('email') }</span>
+        <div>
+          <label for="diary-c-msg" data-diary-zh="正文 · MESSAGE" data-diary-en="MESSAGE">正文 · MESSAGE</label>
+          <textarea id="diary-c-msg" name="message" placeholder="{{ site.translations.contact.placeholders.message | default: 'Write your message here...' }}" v-validate="'required'" :class="{ 'has-error': errors.has('message') }"></textarea>
+          <span class="diary-field-err" v-if="errors.has('message')" v-cloak>${ errors.first('message') }</span>
+        </div>
 
-        <label class="px-field-label" data-i18n="contact.msgLabel">信件内容 · Message</label>
-        <textarea name="message" onkeyup="adjust_textarea(this)" placeholder="{{ site.translations.contact.placeholders.message | default: 'Your message' }}" v-validate="'required'"
-                  :class="{ 'has-error': errors.has('message') }"></textarea>
-        <span v-if="errors.has('message')" v-cloak>${ errors.first('message') }</span>
-
-        <div class="contact-submit-row">
-          <a class="px-btn px-btn-alt" href="{{ site.baseurl }}/#world-contact">← 返回首页</a>
-          <button type="submit" class="px-seal-submit">✉ {{ site.translations.contact.submit_btn | default: "寄出信件 · Send" }}</button>
+        <div class="letter-foot">
+          <div class="letter-links">
+            <a href="https://github.com/liu-lei98" target="_blank" rel="noopener">GitHub</a> ·
+            <a href="https://orcid.org/0000-0001-9271-3304" target="_blank" rel="noopener">ORCID</a> ·
+            <a href="https://ieeexplore.ieee.org/author/37085473839" target="_blank" rel="noopener">IEEE</a> ·
+            <a href="https://space.bilibili.com/3213366" target="_blank" rel="noopener">Bilibili</a>
+          </div>
+        <div class="letter-submit-acts">
+          <button type="submit" class="diary-btn is-seal" data-diary-zh="寄出信件" data-diary-en="Send Letter">寄出信件</button>
+        </div>
         </div>
       </fieldset>
     </form>
   </div>
-</div>
+  {% endif %}
+</article>
 
-<script type="text/javascript">
-function adjust_textarea(h) {
-    h.style.height = "160px";
-    h.style.height = (h.scrollHeight)+"px";
-}
-</script>
-
+{% if site.email or site.formspree_form_id %}
 <script src="https://unpkg.com/vue@2.4.2"></script>
 <script src="https://unpkg.com/vee-validate@2.0.0-rc.8"></script>
 <script type="text/javascript">
-Vue.use(VeeValidate);
-
-const dictionary = {
-  {{ site.translations.contact.errors.locale | default: 'en' }}: {
-    custom: {
-      name: {
-        required: "{{ site.translations.contact.errors.empty_name | default: 'Name is required' }}"
-      },
-      email: {
-        required: "{{ site.translations.contact.errors.empty_email | default: 'Email is required' }}",
-        email: "{{ site.translations.contact.errors.invalid_email | default: 'Email is invalid' }}"
-      },
-      message: {
-        required: "{{ site.translations.contact.errors.empty_message | default: 'Message is required' }}"
+window.addEventListener("DOMContentLoaded", function () {
+  if (typeof Vue === "undefined" || typeof VeeValidate === "undefined") return;
+  Vue.use(VeeValidate);
+  new Vue({
+    el: "#form",
+    delimiters: ["${", "}"],
+    methods: {
+      validateBeforeSubmit: function () {
+        this.$validator.validateAll();
+        if (!this.errors.any()) this.$refs.contact.submit();
       }
     }
-  }
-};
-
-VeeValidate.Validator.updateDictionary(dictionary);
-VeeValidate.Validator.setLocale("{{ site.translations.contact.errors.locale | default: 'en' }}");
-
-new Vue({
-  el: '#form',
-  delimiters: ['${', '}'],
-  methods: {
-    validateBeforeSubmit: function () {
-      this.$validator.validateAll();
-      if (!this.errors.any()) {
-        this.$refs.contact.submit();
-      }
-    }
-  }
+  });
 });
 </script>
-
-{% else %}
-
-<script>window.location = "{% if site.url == '' and site.baseurl == '' %}/{% else %}{{ site.url }}{{ site.baseurl }}{% endif %}";</script>
-
 {% endif %}
