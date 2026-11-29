@@ -389,7 +389,7 @@
   var scene = new THREE.Scene();
 
   var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 720 ? 1.75 : 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;
@@ -397,6 +397,7 @@
   if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
   else if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.NoToneMapping;
+  renderer.domElement.style.touchAction = "none";
   canvasHost.appendChild(renderer.domElement);
   var maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1;
 
@@ -410,12 +411,12 @@
     var vHalf = THREE.MathUtils.degToRad(camera.fov / 2);
     var hHalf = Math.atan(Math.tan(vHalf) * aspect);
     var portrait = aspect < 0.9;
-    var halfW = portrait ? 5.6 : 8.3;
+    var halfW = portrait ? 7.8 : 8.3;
     var distW = halfW / Math.tan(hHalf);
-    var distH = 6.3 / Math.tan(vHalf);
-    camRig.dist = Math.min(portrait ? 48 : 40, Math.max(distW, distH));
-    camRig.elev = portrait ? 0.78 : 0.6;
-    camRig.lookY = portrait ? 0.4 : 1.15;
+    var distH = (portrait ? 7.4 : 6.3) / Math.tan(vHalf);
+    camRig.dist = Math.min(portrait ? 68 : 40, Math.max(distW, distH));
+    camRig.elev = portrait ? 0.72 : 0.6;
+    camRig.lookY = portrait ? 0.45 : 1.15;
     camera.updateProjectionMatrix();
   }
   frameCamera();
@@ -1829,7 +1830,8 @@
     pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     if (isDragging) {
       var dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
-      if (Math.hypot(dx, dy) > 4) dragMoved = true;
+      var moveThresh = e.pointerType === "touch" ? 10 : 4;
+      if (Math.hypot(dx, dy) > moveThresh) dragMoved = true;
       targetYaw = Math.max(-0.6, Math.min(0.6, targetYaw + dx * 0.0045));
       targetPitch = Math.max(-0.2, Math.min(0.3, targetPitch + dy * 0.003));
       dragStartX = e.clientX;

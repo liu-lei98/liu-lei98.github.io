@@ -577,9 +577,10 @@ body.is-book-home > section.content {
 
   &:not([data-mode="home"]) {
     justify-content: center;
-    align-items: center;
+    align-items: safe center;
     padding: 36px 20px;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     background: rgba(7, 14, 23, 0.72);
     backdrop-filter: blur(5px);
   }
@@ -591,16 +592,18 @@ body.is-book-home > section.content {
 
 .book-artifact-dossier,
 .book-artifact-letter {
+  margin: auto;
   overflow: visible;
   transform: translateY(14px) scale(0.97);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .book-artifact-dossier {
-  margin-top: 26px;
+  margin-top: max(26px, auto);
 }
 
 .book-artifact-diary {
+  margin: auto;
   height: min(630px, calc(100dvh - 84px));
   min-height: 440px;
   transform: translateY(14px) scale(0.97);
@@ -917,21 +920,72 @@ body.is-book-home > section.content {
   font-size: 13px;
 }
 
+/* Tablet & Narrow Screens: Stack Overlay Diary Pages Vertically */
+@media (max-width: 860px) {
+  .book-artifact-diary {
+    width: min(560px, calc(100vw - 24px)) !important;
+    height: auto !important;
+    min-height: 0 !important;
+
+    .diary-cover {
+      height: auto !important;
+    }
+
+    .diary-paper-block {
+      height: auto !important;
+      max-height: calc(100dvh - 88px);
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .diary-spread {
+      display: flex !important;
+      flex-direction: column !important;
+      height: auto !important;
+    }
+
+    .diary-page-left,
+    .diary-page-right {
+      display: block !important;
+      position: relative !important;
+      flex: 0 0 auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+      padding: 20px 18px 22px !important;
+      border-right: none !important;
+    }
+
+    .diary-page-right {
+      border-top: 1px dashed rgba(164, 109, 72, 0.36);
+    }
+
+    .diary-page-inner {
+      height: auto !important;
+      overflow: visible !important;
+    }
+
+    .diary-folio-foot {
+      display: none !important;
+    }
+  }
+}
+
 /* Mobile */
 @media (max-width: 720px) {
   .book-header {
     top: max(12px, env(safe-area-inset-top));
-    left: 16px;
+    left: 14px;
   }
 
   .book-brand {
     gap: 7px;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
 
   .book-brand-mark {
-    width: 29px;
-    height: 29px;
+    width: 30px;
+    height: 30px;
   }
 
   .book-brand-copy strong {
@@ -943,7 +997,7 @@ body.is-book-home > section.content {
   }
 
   .book-chapter-title {
-    font-size: clamp(29px, 7.6vw, 41px) !important;
+    font-size: clamp(28px, 7.6vw, 38px) !important;
   }
 
   .book-chapter-sub {
@@ -956,12 +1010,13 @@ body.is-book-home > section.content {
 
   .book-tools {
     top: max(12px, env(safe-area-inset-top));
-    right: 16px;
-    gap: 4px;
+    right: 14px;
+    gap: 5px;
   }
 
   .book-tool-pill {
-    padding: 6px 9px;
+    min-height: 34px;
+    padding: 6px 10px;
   }
 
   #book-reset-label,
@@ -970,44 +1025,92 @@ body.is-book-home > section.content {
   }
 
   .book-toc-popover {
-    right: 16px;
-    left: 16px;
+    right: 14px;
+    left: 14px;
     width: auto;
   }
 
   .book-caption {
-    left: 16px;
-    right: 16px;
-    bottom: 96px;
+    left: 14px;
+    right: 14px;
+    bottom: calc(96px + env(safe-area-inset-bottom));
     max-width: none;
   }
 
   .book-caption-text {
-    font-size: 15.5px;
-    margin: 4px 0 6px;
+    font-size: 15px;
+    line-height: 1.42;
+    margin: 4px 0 8px;
+  }
+
+  .book-read-btn {
+    padding: 6px 0;
   }
 
   .book-pager-box {
-    left: 16px;
-    right: 16px;
+    left: 14px;
+    right: 14px;
     bottom: max(14px, env(safe-area-inset-bottom));
     width: auto;
-    padding: 6px 10px 4px;
+    padding: 7px 10px 6px;
+  }
+
+  .book-arrow-btn {
+    width: 36px;
+    height: 36px;
   }
 
   .book-landmark-pin {
-    font-size: 11px;
-    padding: 6px 9px;
+    font-size: 11.5px;
+    padding: 6px 10px;
   }
 
   .book-reader-backdrop {
-    padding: 12px 8px max(86px, env(safe-area-inset-bottom));
+    padding: 12px 10px max(86px, env(safe-area-inset-bottom));
     justify-content: center;
+
+    &:not([data-mode="home"]) {
+      align-items: flex-start;
+      padding: max(36px, calc(env(safe-area-inset-top) + 28px)) 12px max(24px, env(safe-area-inset-bottom));
+    }
   }
 
   .book-reader-card {
-    width: calc(100vw - 16px);
-    max-height: 58dvh;
+    width: calc(100vw - 20px);
+    max-height: 60dvh;
     padding: 20px 18px 17px;
+  }
+
+  .book-artifact-dossier {
+    width: 100%;
+    padding: 12px 12px 14px;
+    margin-top: 24px;
+  }
+
+  .book-artifact-letter {
+    width: 100%;
+    padding: 22px 18px 20px;
+  }
+
+  .book-artifact-diary {
+    width: 100%;
+  }
+
+  .overlay-close-btn {
+    top: -14px;
+    right: 4px;
+    width: 38px;
+    height: 38px;
+    font-size: 22px;
+  }
+
+  .diary-form input[type="text"],
+  .diary-form input[type="email"],
+  .diary-form textarea {
+    font-size: 16px;
+  }
+
+  .diary-btn {
+    min-height: 36px;
   }
 }

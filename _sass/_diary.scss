@@ -2034,10 +2034,20 @@ body.is-diary-page {
   .dossier-grid,
   .letter-row-2 {
     grid-template-columns: 1fr;
+    gap: 18px;
   }
 
   .dossier-sheet {
-    padding: 22px 20px 18px;
+    padding: 20px 18px 18px;
+  }
+
+  .dossier-facts {
+    grid-template-columns: 62px 1fr;
+  }
+
+  .dossier-foot {
+    flex-wrap: wrap;
+    gap: 6px 14px;
   }
 
   .dossier-stamp-wrap {
@@ -2045,7 +2055,14 @@ body.is-diary-page {
   }
 
   .letter-sheet {
-    padding: 24px 20px 22px;
+    padding: 22px 18px 20px;
+  }
+
+  .letter-stamp {
+    width: 56px;
+    height: 66px;
+
+    b { font-size: 13.5px; }
   }
 }
 
