@@ -19,7 +19,9 @@
     </p>
 </footer>
 
+{% unless page.layout == 'home' or page.layout == 'page' or page.layout == 'post' or page.layout == 'contact' %}
 {% include pixel-hud-runner.html %}
+{% endunless %}
 
 {% assign author_urls = '' %}
 {% if author.github_username %}
