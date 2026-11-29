@@ -27,7 +27,10 @@ body.is-book-home {
 body.is-book-home::before,
 body.is-book-home > .bar-header,
 body.is-book-home > footer,
-body.is-book-home .pixel-hud-runner {
+body.is-book-home .pixel-hud-runner,
+body.is-book-home .runner-dock,
+body.is-book-home #pixel-toast-layer,
+body.is-book-home #pixel-curtain {
   display: none !important;
 }
 
